@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from './api';
 import { getGlossaryContextEntry, GLOSSARY_CONTEXT_IDS } from './glossaryContext';
+import { financeGlossaryNotes } from './financeGlossaryNotes';
 
 // Preserve the addresses already used by the functional glossaries.
 const aliases = new Map([
@@ -35,14 +36,17 @@ export function useCentralRegistry() {
 export function resolveGlossaryTerm(id, language, registry) {
   const canonical = canonicalTermId(id);
   const local = getGlossaryContextEntry(localIds.get(canonical) || canonical, language);
+  const usage = financeGlossaryNotes[canonical];
   const record = registry?.entries.find(item => item.id === canonical);
-  if (!record) return local ? { ...local, id } : null;
+  if (!record) return local ? { ...local, id, usage: usage?.[language], relatedIds: usage?.relatedIds } : null;
   const translation = record.translations[language];
   const useLocal = local?.status === 'validated' && translation?.status !== 'validated';
   const source = useLocal ? local : (translation || record.translations.FR);
   return {
     ...source,
     id,
+    usage: usage?.[language],
+    relatedIds: usage?.relatedIds,
     version: useLocal ? local.version : registry.version,
     sourceLanguage: !useLocal && !translation ? 'FR' : language,
     documentDetails: { domain: record.domain, ...record.details },

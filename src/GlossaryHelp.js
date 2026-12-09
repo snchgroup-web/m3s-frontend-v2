@@ -9,6 +9,7 @@ const COPY = {
     candidate: 'Définition proposée',
     pendingPublication: 'Publication dans le Glossaire après validation',
     source: 'Glossaire central 2SG',
+    definitionVersion: 'Version de la définition',
     open: 'Voir dans le Glossaire',
     close: 'Fermer',
     returnToPage: 'Revenir à la page Institution'
@@ -19,6 +20,7 @@ const COPY = {
     candidate: 'Vorgeschlagene Definition',
     pendingPublication: 'Veröffentlichung im Glossar nach Validierung',
     source: 'Zentrales 2SG-Glossar',
+    definitionVersion: 'Version der Definition',
     open: 'Im Glossar anzeigen',
     close: 'Schließen',
     returnToPage: 'Zur Institution-Seite zurückkehren'
@@ -29,6 +31,7 @@ const COPY = {
     candidate: 'Proposed definition',
     pendingPublication: 'Publication in the Glossary after validation',
     source: '2SG Central Glossary',
+    definitionVersion: 'Definition version',
     open: 'View in Glossary',
     close: 'Close',
     returnToPage: 'Return to the Institution page'
@@ -63,7 +66,7 @@ export const GlossaryEntryPanel = ({ termId, language = 'FR', onReturn, returnLa
             <BookOpen size={20} aria-hidden="true" />
           </span>
           <div>
-            <p className="text-xs font-bold uppercase text-blue-300">{t.source} · {entry.version}</p>
+            <p className="text-xs font-bold uppercase text-blue-300">{resolvedEntry ? t.definitionVersion : t.source} · {entry.version}</p>
             <h3 id="glossary-context-title" className="mt-1 text-xl font-bold text-white">{entry.term}{entry.sourceLanguage && entry.sourceLanguage !== language && ' (FR)'}</h3>
             <p className="mt-2 text-sm font-semibold leading-6 text-blue-100">{entry.shortDefinition}</p>
           </div>

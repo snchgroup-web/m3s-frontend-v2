@@ -1,6 +1,8 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import FinanceGlossary, { getFinanceGlossaryTerms } from './FinanceGlossary';
+import FinanceGlossary, { FINANCE_GLOSSARY_GROUPS, getFinanceGlossaryTerms } from './FinanceGlossary';
+import { financeGlossaryNotes } from './financeGlossaryNotes';
+import { GLOSSARY_CONTEXT_IDS } from './glossaryContext';
 
 test.each(['FR', 'DE', 'EN'])('separates the five validated Finance terms from five architecture candidates in %s', language => {
   const terms = getFinanceGlossaryTerms(language);
@@ -53,4 +55,16 @@ test('renders the German function title without a French fallback', () => {
   expect(screen.getByRole('heading', { level: 2, name: 'Glossar Finanzen' })).toBeInTheDocument();
   expect(screen.getByText('Validierte Definition')).toBeInTheDocument();
   expect(screen.queryByText('Définition validée')).not.toBeInTheDocument();
+});
+
+test('each Finance entry has usage notes in each site language and links to existing related terms', () => {
+  const ids = FINANCE_GLOSSARY_GROUPS.flatMap(group => group.termIds);
+  expect(Object.keys(financeGlossaryNotes).sort()).toEqual([...ids].sort());
+  for (const note of Object.values(financeGlossaryNotes)) {
+    for (const language of ['FR', 'DE', 'EN']) {
+      expect(note[language].context).toBeTruthy();
+      expect(Object.keys(note[language]).sort()).toEqual(Object.keys(note.FR).sort());
+    }
+    for (const id of note.relatedIds) expect(GLOSSARY_CONTEXT_IDS).toContain(id);
+  }
 });
