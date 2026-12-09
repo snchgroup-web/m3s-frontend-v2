@@ -750,6 +750,7 @@ const GED = () => {
   const [selectedPilotDetail, setSelectedPilotDetail] = useState(null);
   const searchParams = new URLSearchParams(location.search);
   const requestedGlossaryTermId = searchParams.get('term');
+  const isCentralGlossary = searchParams.get('tab') === 'knowledge' && Boolean(requestedGlossaryTermId || searchParams.get('register') === 'central');
   const requestedGlossaryReturnTo = searchParams.get('returnTo');
   const requestedReturnVisual = searchParams.get('returnVisual');
   const returnVisualTitles = {
@@ -846,6 +847,7 @@ const GED = () => {
   };
 
   useEffect(() => {
+    if (isCentralGlossary) return;
     let isMounted = true;
 
     const loadTaxonomy = async () => {
@@ -859,9 +861,10 @@ const GED = () => {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [isCentralGlossary]);
 
   useEffect(() => {
+    if (isCentralGlossary) return;
     const loadDocuments = async () => {
       try {
         const response = await api.getDocuments(250, 0);
@@ -917,7 +920,7 @@ const GED = () => {
       { id: 5, nom: 'Stratégie', dateCreation: '2026-01-01', nombreDocs: 5, taille: '25 MB' },
       { id: 6, nom: 'Ressources', dateCreation: '2025-02-15', nombreDocs: 20, taille: '85 MB' },
     ]);
-  }, []);
+  }, [isCentralGlossary]);
  
   const totalDocuments = documents.length;
   const totalDossiers = dossiers.length;
@@ -1149,6 +1152,15 @@ const GED = () => {
     else setDossiers(dossiers.filter(d => d.id !== id));
   };
  
+  if (isCentralGlossary) {
+    return <div className="m3s-business-module mx-auto w-full max-w-5xl p-3 sm:p-6">
+      <CentralGlossary termId={requestedGlossaryTermId} language={language}
+        returnTo={hasExplicitGlossaryReturnTarget ? requestedGlossaryReturnTo : null}
+        onReturn={() => navigate(glossaryReturnTarget.href)}
+        returnLabel={glossaryReturnTarget.labels[language] || glossaryReturnTarget.labels.FR} />
+    </div>;
+  }
+
   return (
     <>
       <div className="it-support-overview m3s-business-module min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-4 sm:p-8">
@@ -1605,16 +1617,6 @@ const GED = () => {
                   {glossaryReturnTarget.labels[language] || glossaryReturnTarget.labels.FR}
                 </button>
               </nav>
-            )}
-            {(requestedGlossaryTermId || searchParams.get('register') === 'central') && (
-              <CentralGlossary
-                termId={requestedGlossaryTermId}
-                navigate={navigate}
-                returnTo={hasExplicitGlossaryReturnTarget ? requestedGlossaryReturnTo : null}
-                language={language}
-                onReturn={() => navigate(glossaryReturnTarget.href)}
-                returnLabel={glossaryReturnTarget.labels[language] || glossaryReturnTarget.labels.FR}
-              />
             )}
             {!requestedGlossaryTermId && searchParams.get('register') !== 'central' && (
               <a className="inline-flex min-h-11 items-center rounded-md bg-blue-700 px-4 py-2 font-semibold text-white"

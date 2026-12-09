@@ -45,6 +45,7 @@ export function resolveGlossaryTerm(id, language, registry) {
     id,
     version: useLocal ? local.version : registry.version,
     sourceLanguage: !useLocal && !translation ? 'FR' : language,
+    documentDetails: { domain: record.domain, ...record.details },
     documentUrl: 'https://docs.google.com/document/d/' + registry.documentId + '/edit#heading=' + encodeURIComponent(record.heading),
   };
 }
