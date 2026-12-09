@@ -8,6 +8,7 @@ let mockSearch = '';
 const mockNavigate = jest.fn();
 
 jest.mock('react-router-dom', () => ({
+  Link: ({ to, children, ...props }) => <a href={to} {...props}>{children}</a>,
   useLocation: () => ({ search: mockSearch }),
   useNavigate: () => mockNavigate
 }), { virtual: true });
@@ -25,6 +26,7 @@ jest.mock('recharts', () => ({
 jest.mock('./api', () => ({
   __esModule: true,
   default: {
+    getCentralGlossary: jest.fn(),
     getDocuments: jest.fn(),
     getDigitalOffersTaxonomy: jest.fn()
   }
@@ -107,6 +109,26 @@ test('opens a contextual glossary entry from its stable identifier', async () =>
   expect(screen.getByText('Définition validée')).toBeInTheDocument();
   expect(screen.getByText('STRAT-BUSINESS-PLAN')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Revenir à la page Institution' })).toBeInTheDocument();
+});
+
+test('shows document entries immediately and keeps their context accessible from a functional deep link', async () => {
+  const record = {
+    id: 'TEST-DOCUMENT', heading: 'h.test', domain: 'test',
+    details: { domain: 'Documentation', context: 'Contexte de la fiche', aliases: 'Synonyme spécifique' },
+    translations: { FR: { term: 'Article documentaire', shortDefinition: 'Définition courte de test', detailedDefinition: 'Définition détaillée de test', status: 'candidate' } }
+  };
+  api.getCentralGlossary.mockResolvedValue({ sourceId: 'DOC_000178', documentId: 'test', version: 'V5.2', reviewed: '2026-12-09', entries: [record] });
+  const view = renderGed('knowledge', 'FR', '&register=central&returnTo=it-support-glossary');
+  fireEvent.click(await screen.findByRole('button', { name: 'Fiches du document Google (1)' }));
+  expect(screen.getByRole('link', { name: record.translations.FR.term })).toHaveAttribute('href', '/ged?tab=knowledge&term=TEST-DOCUMENT&returnTo=it-support-glossary');
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'synonyme specifique' } });
+  expect(screen.getByText('Définition courte de test')).toBeVisible();
+  expect(api.getDocuments).not.toHaveBeenCalled();
+  view.unmount();
+  renderGed('knowledge', 'FR', '&term=TEST-DOCUMENT&returnTo=it-support-glossary');
+  expect(await screen.findByText('Contexte de la fiche')).toBeVisible();
+  expect(screen.getByRole('link', { name: /Parcourir le registre/ })).toHaveAttribute('href', '/ged?tab=knowledge&register=central&returnTo=it-support-glossary');
+  api.getCentralGlossary.mockReset();
 });
 
 test('opens the local IT & Support glossary with validated central terms', async () => {
