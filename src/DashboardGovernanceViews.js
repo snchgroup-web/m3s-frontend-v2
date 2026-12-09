@@ -842,6 +842,9 @@ const GlossaryView = ({ data, language, selectedKpi, onNavigate }) => {
   return (
     <div className="mt-5">
       <ViewHeader data={data} />
+      <a href="https://docs.google.com/document/d/1TopbEFbhY0PfD1JnnWu5f9jxqF48XZikGdX6V17_HPI/edit" className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-600">
+        {data.open}<ArrowRight size={16} aria-hidden="true" />
+      </a>
       <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">{data.terms.map(([term, definition]) => <div key={term} className="rounded-md border border-slate-700 bg-slate-900/35 p-3"><dt className="flex items-center gap-2 text-sm font-semibold text-slate-100"><BookOpenText className="shrink-0 text-blue-300" size={18} aria-hidden="true" />{term}</dt><dd className="mt-2 text-sm leading-5 text-slate-400">{definition}</dd></div>)}</dl>
       <section className="mt-5 border-t border-slate-700 pt-5" aria-labelledby="dashboard-kpi-dictionary-title">
         <h4 id="dashboard-kpi-dictionary-title" className="text-base font-semibold text-slate-100">{data.kpiTitle}</h4>
@@ -875,7 +878,6 @@ const GlossaryView = ({ data, language, selectedKpi, onNavigate }) => {
           </section>
         ))}
       </section>
-      <button type="button" onClick={() => onNavigate('/ged?tab=glossary&returnTo=dashboard-glossary')} className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-600">{data.open}<ArrowRight size={16} aria-hidden="true" /></button>
     </div>
   );
 };
