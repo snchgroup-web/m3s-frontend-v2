@@ -119,8 +119,11 @@ test('shows document entries immediately and keeps their context accessible from
   };
   api.getCentralGlossary.mockResolvedValue({ sourceId: 'DOC_000178', documentId: 'test', version: 'V5.2', reviewed: '2026-12-09', entries: [record] });
   const view = renderGed('knowledge', 'FR', '&register=central&returnTo=it-support-glossary');
-  fireEvent.click(await screen.findByRole('button', { name: 'Fiches du document Google (1)' }));
-  expect(screen.getByRole('link', { name: record.translations.FR.term })).toHaveAttribute('href', '/ged?tab=knowledge&term=TEST-DOCUMENT&returnTo=it-support-glossary');
+  expect(await screen.findByRole('link', { name: record.translations.FR.term })).toHaveAttribute('href', '/ged?tab=knowledge&term=TEST-DOCUMENT&returnTo=it-support-glossary');
+  expect(screen.queryByRole('button', { name: /document Google/ })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'E', exact: true }));
+  expect(screen.getByRole('link', { name: 'Écriture financière' })).toBeVisible();
+  expect(screen.queryByRole('link', { name: record.translations.FR.term })).not.toBeInTheDocument();
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'synonyme specifique' } });
   expect(screen.getByText('Définition courte de test')).toBeVisible();
   expect(api.getDocuments).not.toHaveBeenCalled();
@@ -129,6 +132,18 @@ test('shows document entries immediately and keeps their context accessible from
   expect(await screen.findByText('Contexte de la fiche')).toBeVisible();
   expect(screen.getByRole('link', { name: /Parcourir le registre/ })).toHaveAttribute('href', '/ged?tab=knowledge&register=central&returnTo=it-support-glossary');
   api.getCentralGlossary.mockReset();
+});
+
+test('shows Finance usage notes, variants and related records for amount received in the standard entry', async () => {
+  renderGed('knowledge', 'FR', '&term=FIN-MONTANT-RECU&returnTo=finance-glossary');
+  expect(await screen.findByRole('heading', { name: 'Montant reçu' })).toBeVisible();
+  for (const label of ['Repères de la fiche', 'Contexte', 'Variantes', 'Termes associés', 'À éviter', 'Sous-domaine', 'Emplacements']) {
+    expect(screen.getByText(label, { exact: true })).toBeVisible();
+  }
+  expect(screen.getByText(/Exemple fictif/)).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Montant envoyé' })).toHaveAttribute('href', '/ged?tab=knowledge&term=FIN-MONTANT-ENVOYE&returnTo=finance-glossary');
+  expect(screen.getByRole('button', { name: 'Revenir au Glossaire Finances' })).toBeVisible();
+  expect(screen.queryByRole('link', { name: 'DOC_000178' })).not.toBeInTheDocument();
 });
 
 test('opens the local IT & Support glossary with validated central terms', async () => {
