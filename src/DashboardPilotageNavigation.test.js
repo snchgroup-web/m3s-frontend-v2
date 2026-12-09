@@ -2155,7 +2155,7 @@ test('opens the four governed global views without confusing architecture with t
   expect(onNavigate).toHaveBeenCalledWith('/administration?tab=planning&returnTo=dashboard&dashboardView=resources');
 
   fireEvent.click(screen.getByRole('tab', { name: 'Glossaire' }));
-  expect(screen.getByText('Source maîtresse')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /^Source maîtresse/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Dictionnaire KPI du Tableau de bord' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Management & Gouvernance' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Fonctions support · Finances' })).toBeInTheDocument();
@@ -2165,7 +2165,7 @@ test('opens the four governed global views without confusing architecture with t
     expect(screen.getByText('Nombre de clients enregistrés dans le registre Commercial & CRM lorsque son compteur global sera raccordé.')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Revenir à l’indicateur' })).toHaveLength(29);
   const register = screen.getByRole('link', { name: 'Ouvrir le Glossaire central' });
-  expect(register).toHaveAttribute('href', 'https://docs.google.com/document/d/1TopbEFbhY0PfD1JnnWu5f9jxqF48XZikGdX6V17_HPI/edit');
+  expect(register).toHaveAttribute('href', '/ged?tab=knowledge&register=central&returnTo=dashboard-glossary');
   const dictionary = screen.getByRole('heading', { name: 'Dictionnaire KPI du Tableau de bord' });
   expect(register.compareDocumentPosition(dictionary) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });

@@ -45,9 +45,9 @@ const getStatusPresentation = (entry, t) => entry.status === 'candidate'
       classes: 'border-emerald-600/70 bg-emerald-950/40 text-emerald-200'
     };
 
-export const GlossaryEntryPanel = ({ termId, language = 'FR', onReturn, returnLabel }) => {
+export const GlossaryEntryPanel = ({ termId, language = 'FR', onReturn, returnLabel, resolvedEntry }) => {
   const t = COPY[language] || COPY.FR;
-  const entry = getGlossaryContextEntry(termId, language);
+  const entry = resolvedEntry || getGlossaryContextEntry(termId, language);
   if (!entry) return null;
   const status = getStatusPresentation(entry, t);
 
@@ -64,7 +64,7 @@ export const GlossaryEntryPanel = ({ termId, language = 'FR', onReturn, returnLa
           </span>
           <div>
             <p className="text-xs font-bold uppercase text-blue-300">{t.source} · {entry.version}</p>
-            <h3 id="glossary-context-title" className="mt-1 text-xl font-bold text-white">{entry.term}</h3>
+            <h3 id="glossary-context-title" className="mt-1 text-xl font-bold text-white">{entry.term}{entry.sourceLanguage && entry.sourceLanguage !== language && ' (FR)'}</h3>
             <p className="mt-2 text-sm font-semibold leading-6 text-blue-100">{entry.shortDefinition}</p>
           </div>
         </div>

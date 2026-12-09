@@ -1,3 +1,5 @@
+import { DASHBOARD_TERMS } from './dashboardGlossaryTerms';
+
 const GLOSSARY_CONTEXT = {
   'INST-VISION': {
     version: 'V5.0',
@@ -1628,10 +1630,12 @@ const GLOSSARY_CONTEXT = {
 };
 
 export const getGlossaryContextEntry = (termId, language = 'FR') => {
-  const entry = GLOSSARY_CONTEXT[termId];
-  if (!entry) return null;
-
   const normalizedLanguage = ['FR', 'DE', 'EN'].includes(language) ? language : 'FR';
+  const local = DASHBOARD_TERMS[termId]?.[normalizedLanguage];
+  if (local) return { id: termId, version: 'M3S', status: 'candidate', term: local[0], shortDefinition: local[1], detailedDefinition: '' };
+  const entry = GLOSSARY_CONTEXT[termId];
+  if (!entry?.translations) return null;
+
   return {
     id: termId,
     version: entry.version,
@@ -1640,4 +1644,4 @@ export const getGlossaryContextEntry = (termId, language = 'FR') => {
   };
 };
 
-export const GLOSSARY_CONTEXT_IDS = Object.freeze(Object.keys(GLOSSARY_CONTEXT));
+export const GLOSSARY_CONTEXT_IDS = Object.freeze([...Object.keys(GLOSSARY_CONTEXT), ...Object.keys(DASHBOARD_TERMS)]);
