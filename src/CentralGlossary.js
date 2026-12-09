@@ -24,15 +24,15 @@ export default function CentralGlossary({ termId, language, returnTo, onReturn, 
     if (returnTo) params.set('returnTo', returnTo);
     return '/ged?' + params.toString();
   };
-  return <section className="m3s-panel space-y-4 p-5" aria-label={t.title}>
+  return <section className="m3s-panel min-w-0 space-y-4 p-5" aria-label={t.title}>
     <h2 className="m3s-page-title">{t.title}{registry && ' · ' + registry.version}</h2>
     {registry && <p>{t.reference} · {registry.sourceId} · {registry.entries.length} {t.results} · {new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(registry.reviewed + 'T00:00:00Z'))}</p>}
     {!registry && <p role="status">{failed ? t.unavailable : t.loading}</p>}
-    <div className="grid gap-3 sm:grid-cols-2">
-      <input aria-label={t.search} placeholder={t.search} className="m3s-field px-3" type="search" value={query} onChange={event => setQuery(event.target.value)} />
-      <select className="m3s-field px-3" aria-label={t.choose} value={options.some(item => item.id === currentId) ? currentId : ''}
+    <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+      <input aria-label={t.search} placeholder={t.search} className="m3s-field min-w-0 w-full px-3" type="search" value={query} onChange={event => setQuery(event.target.value)} />
+      <select className="m3s-field min-w-0 w-full px-3" aria-label={t.choose} value={options.some(item => item.id === currentId) ? currentId : ''}
         onChange={event => { setQuery(''); navigate(path(event.target.value)); }}>
-        <option value="">{t.choose} ({options.length} {t.results})</option>
+        <option value="">{t.choose} ({options.length === 1 ? { FR: '1 terme', DE: '1 Begriff', EN: '1 term' }[language] : options.length + ' ' + t.results})</option>
         {options.map(({ id, entry }) => <option key={id} value={id}>{entry.term}</option>)}
       </select>
     </div>

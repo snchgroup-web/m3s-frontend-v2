@@ -774,6 +774,10 @@ const GED = () => {
     ? `/administration?tab=institution&section=institution-sources&visual=${requestedReturnVisual}`
     : null;
   const glossaryReturnTargets = {
+    'knowledge-index': {
+      href: '/ged?tab=knowledge',
+      labels: { FR: 'Revenir à Veille & Knowledge Management', EN: 'Return to Monitoring & Knowledge Management', DE: 'Zurück zu Monitoring & Wissensmanagement' }
+    },
     'dashboard-glossary': {
       href: '/?view=glossary',
       labels: { FR: 'Revenir au Glossaire du Tableau de bord', EN: 'Return to the Dashboard Glossary', DE: 'Zum Dashboard-Glossar zurückkehren' }
@@ -1611,6 +1615,12 @@ const GED = () => {
                 onReturn={() => navigate(glossaryReturnTarget.href)}
                 returnLabel={glossaryReturnTarget.labels[language] || glossaryReturnTarget.labels.FR}
               />
+            )}
+            {!requestedGlossaryTermId && searchParams.get('register') !== 'central' && (
+              <a className="inline-flex min-h-11 items-center rounded-md bg-blue-700 px-4 py-2 font-semibold text-white"
+                href={'/ged?tab=knowledge&register=central&returnTo=' + (hasExplicitGlossaryReturnTarget ? encodeURIComponent(requestedGlossaryReturnTo) : 'knowledge-index')}>
+                {{ FR: 'Ouvrir le Glossaire central', EN: 'Open Central Glossary', DE: 'Zentrales Glossar öffnen' }[language]}
+              </a>
             )}
             <div className="rounded-lg border border-cyan-500/30 bg-slate-800 p-5 md:p-6">
               <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
