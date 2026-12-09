@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Workflow
 } from 'lucide-react';
+import DashboardGlossary from './DashboardGlossary';
 import DashboardIncidentRiskOverview from './DashboardIncidentRiskOverview';
 import { getDashboardKpiDefinitions } from './dashboardKpiDictionary';
 
@@ -213,23 +214,12 @@ const copy = {
       ]
     },
     glossary: {
-      eyebrow: 'VOCABULAIRE DU PILOTAGE',
-      title: 'Glossaire',
-      body: 'Ces définitions locales facilitent la lecture du Tableau de bord global. Le Glossaire central 2SG reste la source maîtresse.',
       open: 'Ouvrir le Glossaire central',
       kpiTitle: 'Dictionnaire KPI du Tableau de bord',
       kpiBody: 'Chaque fiche sépare la définition, le périmètre, la source, la fraîcheur et l’action. Les règles de conversion CHF/CFA sont explicites sans modifier les valeurs.',
       kpiGroups: { management: 'Management & Gouvernance', finance: 'Fonctions support · Finances', support: 'Fonctions support · RH & IT', operations: 'Opérations & Développement' },
       fields: { definition: 'Définition', scope: 'Périmètre', source: 'Source', freshness: 'Fraîcheur', action: 'Action associée' },
-      viewIndicator: 'Revenir à l’indicateur',
-      terms: [
-        ['Tableau de bord global', 'Vue transversale de pilotage qui consolide des informations sans remplacer les applications métier.'],
-        ['Indicateur (KPI)', 'Mesure définie, sourcée et datée qui aide à suivre un objectif, un résultat ou un risque.'],
-        ['Source maîtresse', 'Source gouvernée qui fait foi pour une information, une règle ou une version donnée.'],
-        ['Fraîcheur', 'Date ou ancienneté de la dernière donnée disponible et contrôlée.'],
-        ['Indisponible', 'État explicite utilisé lorsqu’une source réelle ne répond pas ou ne fournit aucune valeur fiable.'],
-        ['Carte des fonctions', 'Carte mentale qui montre les familles, fonctions et composantes locales de 2SG/M3S.']
-      ]
+      viewIndicator: 'Revenir à l’indicateur'
     }
   },
   EN: {
@@ -377,13 +367,12 @@ const copy = {
       cards: [['Administration resources', 'Governing documents, legal resources, bookmarks and pilot-function support.', '/administration?tab=resources&returnTo=dashboard&dashboardView=resources', 'Administration'], ['GED & Knowledge Management', 'Documents, folders, archives, monitoring and institutional knowledge.', '/ged?tab=knowledge&returnTo=dashboard&dashboardView=resources', 'GED'], ['Daily Intelligence', 'Strategic memory, agenda, logbook and latest published edition.', '/?view=intelligence', 'Steering'], ['Planning & projects', 'Tasks, projects, deadlines and Administration execution log.', '/administration?tab=planning&returnTo=dashboard&dashboardView=resources', 'Execution']]
     },
     glossary: {
-      eyebrow: 'STEERING VOCABULARY', title: 'Glossary', body: 'These local definitions support reading of the Global Dashboard. The 2SG Central Glossary remains the master source.', open: 'Open Central Glossary',
+      open: 'Open Central Glossary',
       kpiTitle: 'Dashboard KPI dictionary',
       kpiBody: 'Each record separates definition, scope, source, freshness and action. CHF/CFA conversion rules are explicit without changing values.',
       kpiGroups: { management: 'Management & Governance', finance: 'Support functions · Finance', support: 'Support functions · HR & IT', operations: 'Operations & Development' },
       fields: { definition: 'Definition', scope: 'Scope', source: 'Source', freshness: 'Freshness', action: 'Associated action' },
-      viewIndicator: 'Return to indicator',
-      terms: [['Global Dashboard', 'Cross-functional steering view that consolidates information without replacing business applications.'], ['Indicator (KPI)', 'A defined, sourced and dated measure used to track an objective, result or risk.'], ['Master source', 'Governed source of record for a given item, rule or version.'], ['Freshness', 'Date or age of the latest available and checked data.'], ['Unavailable', 'Explicit state used when a real source does not respond or provides no reliable value.'], ['Function map', 'Mind map showing 2SG/M3S families, functions and local components.']]
+      viewIndicator: 'Return to indicator'
     }
   },
   DE: {
@@ -531,13 +520,12 @@ const copy = {
       cards: [['Ressourcen Verwaltung', 'Leitdokumente, Rechtsquellen, Favoriten und Hilfsmittel der Pilotfunktion.', '/administration?tab=resources&returnTo=dashboard&dashboardView=resources', 'Verwaltung'], ['GED & Knowledge Management', 'Dokumente, Ordner, Archive, Monitoring und institutionelles Wissen.', '/ged?tab=knowledge&returnTo=dashboard&dashboardView=resources', 'GED'], ['Daily Intelligence', 'Strategisches Gedächtnis, Agenda, Arbeitsjournal und letzte Ausgabe.', '/?view=intelligence', 'Steuerung'], ['Planung & Projekte', 'Aufgaben, Projekte, Termine und Ausführungsjournal der Verwaltung.', '/administration?tab=planning&returnTo=dashboard&dashboardView=resources', 'Ausführung']]
     },
     glossary: {
-      eyebrow: 'STEUERUNGSVOKABULAR', title: 'Glossar', body: 'Diese lokalen Definitionen erleichtern das Lesen des globalen Dashboards. Das zentrale 2SG-Glossar bleibt die Hauptquelle.', open: 'Zentrales Glossar öffnen',
+      open: 'Zentrales Glossar öffnen',
       kpiTitle: 'KPI-Wörterbuch des Dashboards',
       kpiBody: 'Jeder Eintrag trennt Definition, Umfang, Quelle, Aktualität und Aktion. CHF/CFA-Umrechnungsregeln sind sichtbar, ohne Werte zu verändern.',
       kpiGroups: { management: 'Management & Governance', finance: 'Unterstützungsfunktionen · Finanzen', support: 'Unterstützungsfunktionen · Personal & IT', operations: 'Betrieb & Entwicklung' },
       fields: { definition: 'Definition', scope: 'Umfang', source: 'Quelle', freshness: 'Aktualität', action: 'Zugeordnete Aktion' },
-      viewIndicator: 'Zur Kennzahl zurückkehren',
-      terms: [['Globales Dashboard', 'Funktionsübergreifende Steuerungsansicht, die Informationen bündelt, ohne Fachanwendungen zu ersetzen.'], ['Kennzahl (KPI)', 'Definierte, belegte und datierte Messgröße zur Verfolgung eines Ziels, Ergebnisses oder Risikos.'], ['Hauptquelle', 'Geregelte maßgebliche Quelle für eine Information, Regel oder Version.'], ['Aktualität', 'Datum oder Alter der letzten verfügbaren und geprüften Daten.'], ['Nicht verfügbar', 'Expliziter Zustand, wenn eine reale Quelle nicht antwortet oder keinen verlässlichen Wert liefert.'], ['Funktionskarte', 'Mindmap der Bereiche, Funktionen und lokalen Komponenten von 2SG/M3S.']]
+      viewIndicator: 'Zur Kennzahl zurückkehren'
     }
   }
 };
@@ -841,11 +829,7 @@ const GlossaryView = ({ data, language, selectedKpi, onNavigate }) => {
 
   return (
     <div className="mt-5">
-      <ViewHeader data={data} />
-      <a href="https://docs.google.com/document/d/1TopbEFbhY0PfD1JnnWu5f9jxqF48XZikGdX6V17_HPI/edit" className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-600">
-        {data.open}<ArrowRight size={16} aria-hidden="true" />
-      </a>
-      <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">{data.terms.map(([term, definition]) => <div key={term} className="rounded-md border border-slate-700 bg-slate-900/35 p-3"><dt className="flex items-center gap-2 text-sm font-semibold text-slate-100"><BookOpenText className="shrink-0 text-blue-300" size={18} aria-hidden="true" />{term}</dt><dd className="mt-2 text-sm leading-5 text-slate-400">{definition}</dd></div>)}</dl>
+      <DashboardGlossary language={language} openLabel={data.open} />
       <section className="mt-5 border-t border-slate-700 pt-5" aria-labelledby="dashboard-kpi-dictionary-title">
         <h4 id="dashboard-kpi-dictionary-title" className="text-base font-semibold text-slate-100">{data.kpiTitle}</h4>
         <p className="mt-1 max-w-4xl text-sm leading-6 text-slate-400">{data.kpiBody}</p>

@@ -458,6 +458,12 @@ export const api = {
     };
   },
 
+  getCentralGlossary: async (signal) => {
+    const res = await apiFetch(`${API_BASE_URL}/glossary/registry`, { cache: 'no-store', signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  },
+
   getBoussoleArtifact: async () => {
     const res = await apiFetch(`${API_BASE_URL}/boussole/latest/html`, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);

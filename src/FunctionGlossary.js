@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { BookOpen, CheckCircle2, ExternalLink, Pencil, Search, Trash2, X } from 'lucide-react';
 import { getGlossaryContextEntry } from './glossaryContext';
+import { resolveGlossaryTerm, useCentralRegistry } from './centralGlossaryRegistry';
 import { StandardCreateButton } from './StandardUI';
 
 const SUPPORTED_LANGUAGES = ['FR', 'DE', 'EN'];
@@ -121,11 +122,13 @@ const ACTION_COPY = Object.freeze({
 
 const interpolateTerm = (template, term) => String(template || '').replace('{term}', term || '');
 
-export const buildFunctionGlossaryTerms = (groups = [], language = 'FR') => {
+export const buildFunctionGlossaryTerms = (groups = [], language = 'FR', registry = null) => {
   const normalizedLanguage = normalizeLanguage(language);
 
   return groups.flatMap(group => group.termIds.map(termId => {
-    const entry = getGlossaryContextEntry(termId, normalizedLanguage);
+    const entry = registry
+      ? resolveGlossaryTerm(termId, normalizedLanguage, registry)
+      : getGlossaryContextEntry(termId, normalizedLanguage);
     if (!entry) return null;
 
     return {
@@ -141,13 +144,16 @@ const FunctionGlossary = ({
   groups = [],
   copy,
   glossaryId = 'function-glossary',
-  centralReturnTo = null
+  centralReturnTo = null,
+  headerAction = null,
+  localTerms = {}
 }) => {
   const normalizedLanguage = normalizeLanguage(language);
   const t = { ...PROPOSAL_COPY[normalizedLanguage], ...ACTION_COPY[normalizedLanguage], ...(copy[normalizedLanguage] || copy.FR) };
+  const { registry } = useCentralRegistry();
   const terms = useMemo(
-    () => buildFunctionGlossaryTerms(groups, normalizedLanguage),
-    [groups, normalizedLanguage]
+    () => buildFunctionGlossaryTerms(groups, normalizedLanguage, registry),
+    [groups, normalizedLanguage, registry]
   );
   const [query, setQuery] = useState('');
   const [groupId, setGroupId] = useState('all');
@@ -261,6 +267,7 @@ const FunctionGlossary = ({
               <p className="text-xs font-semibold uppercase text-cyan-500">{t.eyebrow}</p>
               <h2 id={titleId} className="m3s-page-title mt-1">{t.title}</h2>
               <p className="mt-2 max-w-4xl text-sm leading-6" style={{ color: 'var(--m3s-text-secondary)' }}>{t.intro}</p>
+              {headerAction}
             </div>
           </div>
           <StandardCreateButton className="shrink-0" onClick={() => openProposal()}>{t.add}</StandardCreateButton>
@@ -364,8 +371,11 @@ const FunctionGlossary = ({
                 <CheckCircle2 size={14} aria-hidden="true" /> {selectedStatus.label}
               </span>
             </div>
-            <p className="mt-5 text-base font-semibold leading-7">{selectedTerm.shortDefinition}</p>
+            <p lang={selectedTerm.sourceLanguage?.toLowerCase()} className="mt-5 text-base font-semibold leading-7">{selectedTerm.shortDefinition}{selectedTerm.sourceLanguage && selectedTerm.sourceLanguage !== normalizedLanguage && ' (FR)'}</p>
             <p className="mt-3 text-sm leading-7" style={{ color: 'var(--m3s-text-secondary)' }}>{selectedTerm.detailedDefinition}</p>
+            {localTerms[selectedTerm.id]?.[normalizedLanguage] && selectedTerm.documentUrl && (
+              <p className="mt-3 text-sm leading-7"><strong>{localTerms[selectedTerm.id][normalizedLanguage][0]}</strong> · {localTerms[selectedTerm.id][normalizedLanguage][1]}</p>
+            )}
 
             <dl className="mt-6 grid gap-3 sm:grid-cols-2">
               <div className="m3s-raised p-3"><dt className="text-xs font-semibold uppercase" style={{ color: 'var(--m3s-text-secondary)' }}>{t.stableId}</dt><dd className="mt-1 break-all font-mono text-sm">{selectedTerm.id}</dd></div>

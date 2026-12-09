@@ -25,7 +25,7 @@ import LocalizedDateInput from './LocalizedDateInput';
 import TableControls from './TableControls';
 import { getOfferTaxonomy } from './offerTaxonomy';
 import { getDigitalOffersTaxonomyData } from './taxonomyDataProvider';
-import { GlossaryEntryPanel } from './GlossaryHelp';
+import CentralGlossary from './CentralGlossary';
 import ITSupportGlossary from './ITSupportGlossary';
 import { StandardCreateButton } from './StandardUI';
 import FunctionResourcesOverview from './FunctionResourcesOverview';
@@ -774,6 +774,10 @@ const GED = () => {
     ? `/administration?tab=institution&section=institution-sources&visual=${requestedReturnVisual}`
     : null;
   const glossaryReturnTargets = {
+    'dashboard-glossary': {
+      href: '/?view=glossary',
+      labels: { FR: 'Revenir au Glossaire du Tableau de bord', EN: 'Return to the Dashboard Glossary', DE: 'Zum Dashboard-Glossar zurückkehren' }
+    },
     'administration-glossary': {
       href: '/administration?tab=glossary',
       labels: { FR: 'Revenir au Glossaire Administration', EN: 'Return to the Administration Glossary', DE: 'Zum Glossar Administration zurückkehren' }
@@ -1586,7 +1590,7 @@ const GED = () => {
 
         {activeTab === 'knowledge' && (
           <div className="space-y-6">
-            {!requestedGlossaryTermId && hasExplicitGlossaryReturnTarget && (
+            {!requestedGlossaryTermId && searchParams.get('register') !== 'central' && hasExplicitGlossaryReturnTarget && (
               <nav aria-label={glossaryReturnTarget.labels[language] || glossaryReturnTarget.labels.FR}>
                 <button
                   type="button"
@@ -1598,9 +1602,11 @@ const GED = () => {
                 </button>
               </nav>
             )}
-            {requestedGlossaryTermId && (
-              <GlossaryEntryPanel
+            {(requestedGlossaryTermId || searchParams.get('register') === 'central') && (
+              <CentralGlossary
                 termId={requestedGlossaryTermId}
+                navigate={navigate}
+                returnTo={hasExplicitGlossaryReturnTarget ? requestedGlossaryReturnTo : null}
                 language={language}
                 onReturn={() => navigate(glossaryReturnTarget.href)}
                 returnLabel={glossaryReturnTarget.labels[language] || glossaryReturnTarget.labels.FR}
