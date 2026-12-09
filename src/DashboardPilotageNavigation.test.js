@@ -2164,8 +2164,10 @@ test('opens the four governed global views without confusing architecture with t
     expect(screen.getByText('Somme CHF des remboursements immobiliers réalisés par Cheikh, et non vers Cheikh ; l’équivalent CFA affiché est une conversion au taux de référence courant.')).toBeInTheDocument();
     expect(screen.getByText('Nombre de clients enregistrés dans le registre Commercial & CRM lorsque son compteur global sera raccordé.')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Revenir à l’indicateur' })).toHaveLength(29);
-  fireEvent.click(screen.getByRole('button', { name: 'Ouvrir le Glossaire central' }));
-  expect(onNavigate).toHaveBeenCalledWith('/ged?tab=glossary&returnTo=dashboard-glossary');
+  const register = screen.getByRole('link', { name: 'Ouvrir le Glossaire central' });
+  expect(register).toHaveAttribute('href', 'https://docs.google.com/document/d/1TopbEFbhY0PfD1JnnWu5f9jxqF48XZikGdX6V17_HPI/edit');
+  const dictionary = screen.getByRole('heading', { name: 'Dictionnaire KPI du Tableau de bord' });
+  expect(register.compareDocumentPosition(dictionary) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
 test.each([
