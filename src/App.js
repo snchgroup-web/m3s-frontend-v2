@@ -4,6 +4,7 @@ import { AuthProvider } from './AuthContext';
 import { LanguageProvider } from './LanguageContext';
 import { ThemeProvider } from './ThemeContext';
 import ProtectedRoute from './ProtectedRoute';
+import BrandedLoading from './BrandedLoading';
 import Layout from './Layout';
 import Login from './Login';
 import OwnProfile from './OwnProfile';
@@ -21,6 +22,7 @@ import FinanceBudgetProvider from './FinanceBudgetContext';
 import { ProductionServiceSessionProvider } from './ProductionSharedServiceCyclePanel';
 
 const Boussole = lazy(() => import('./Boussole'));
+const PaymentTracking = lazy(() => import('./cb2/PaymentTracking'));
 
 const boussoleFallback = (
   <div
@@ -42,6 +44,11 @@ const App = () => {
             <ProductionServiceSessionProvider>
             <Routes>
             <Route path="/login" element={<Login />} />
+            <Route path="/suivi-paiements" element={
+              <ProtectedRoute loginPath="/login?next=%2Fsuivi-paiements">
+                <Suspense fallback={<BrandedLoading/>}><PaymentTracking /></Suspense>
+              </ProtectedRoute>
+            } />
             <Route path="/account" element={<ProtectedRoute><Layout><OwnProfile /></Layout></ProtectedRoute>} />
 
             {/* Routes avec Layout (sidebar sur toutes les pages) */}

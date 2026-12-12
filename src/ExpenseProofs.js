@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Paperclip, Download, Eye, ArrowLeft, X } from 'lucide-react';
 import { useLanguage } from './LanguageContext';
 import api from './api';
+import PaymentEvidence from './cb2/PaymentEvidence';
 
 const PdfDocumentPreview = lazy(() => import('./PdfDocumentPreview'));
 
@@ -12,7 +13,7 @@ const labels = {
   DE: { title: 'Belege', close: 'Schliessen', download: 'Herunterladen', loading: 'Wird geladen…', empty: 'Keine zugänglichen Belege mit dieser Ausgabe verknüpft.', error: 'Belege sind für diese Sitzung nicht verfügbar.', failed: 'Download nicht bestätigt.', invoice: 'Rechnung', payment_receipt: 'Zahlungsbeleg', transfer_receipt: 'Überweisungsbeleg', credit_note: 'Gutschrift', other: 'Sonstige' }
 };
 
-export default function ExpenseProofs({ expense, kind = 'expense' }) {
+export default function ExpenseProofs({ expense, kind = 'expense', children }) {
   const { language } = useLanguage();
   const t = { ...(labels[language] || labels.FR), ...(kind === 'income' ? { empty: ({ FR: 'Aucune pièce accessible rattachée à cette recette.', EN: 'No accessible documents linked to this income.', DE: 'Keine zugänglichen Belege mit dieser Einnahme verknüpft.' })[language] } : {}) };
   const documentScope = kind === 'income' ? { incomeId: expense.id } : { expenseId: expense.id };
@@ -33,8 +34,8 @@ export default function ExpenseProofs({ expense, kind = 'expense' }) {
     const returnFocus = trigger.current;
     setState({ loading: true, rows: [] }); setNotice('');
     dialog.current?.focus();
-    api.getExpenseProofs(expense.id, { signal: controller.signal, ...(kind === 'income' ? { kind } : {}) }).then(rows => {
-      if (!controller.signal.aborted) setState({ rows });
+    api.getExpenseProofs(expense.id, { signal: controller.signal, ...(kind === 'income' ? { kind } : { review: true }) }).then(result => {
+      if (!controller.signal.aborted) setState(Array.isArray(result) ? { rows: result } : result);
     }).catch(() => { if (!controller.signal.aborted) setState({ rows: [], error: true }); });
     return () => { controller.abort(); downloadController.current?.abort(); releasePreview(); returnFocus?.focus(); };
   }, [open, expense.id, kind]);
@@ -78,11 +79,17 @@ export default function ExpenseProofs({ expense, kind = 'expense' }) {
     }
   }
   return <>
-    <button ref={trigger} type="button" className="m3s-icon-button hover:bg-slate-600" title={t.title} aria-label={`${t.title} : ${expense.ref}`} onClick={event => { event.stopPropagation(); setOpen(true); }}><Paperclip size={18} className="text-blue-400"/></button>
+    <button ref={trigger} type="button" className={children ? 'w-full text-left' : 'm3s-icon-button hover:bg-slate-600'}
+      title={t.title} aria-label={children ? undefined : `${t.title} : ${expense.ref}`}
+      onClick={event => { event.stopPropagation(); setOpen(true); }}>
+      {children || <Paperclip size={18} className="text-blue-400"/>}
+    </button>
     {open && createPortal(<div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onClick={event => { event.stopPropagation(); if (event.target === event.currentTarget) close(); }}>
       <section ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`${t.title} : ${expense.ref}`} onKeyDown={keyboard} className={`m3s-panel p-5 w-full ${preview ? 'max-w-5xl' : 'max-w-xl'} max-h-[90vh] overflow-y-auto`} style={{ color: 'var(--m3s-text-primary)' }}>
         <div className="flex items-start justify-between gap-3"><h2 className="text-lg font-semibold">{t.title}</h2><button type="button" className="m3s-icon-button shrink-0" title={t.close} aria-label={t.close} onClick={close}><X size={20}/></button></div>
         <p className="text-sm mb-4 break-words">{expense.ref} · {expense.description}</p>
+        {!preview && kind === 'expense' && state.review?.expenseId === expense.id &&
+          <PaymentEvidence review={state.review} language={language}/>}
         {preview ? <>
           <div className="flex items-center gap-3 mb-3">
             <button type="button" className="m3s-icon-button shrink-0" aria-label={viewerCopy.back} title={viewerCopy.back} onClick={closePreview}><ArrowLeft size={20}/></button>

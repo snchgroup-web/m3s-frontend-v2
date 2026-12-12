@@ -281,14 +281,34 @@ export const api = {
     if (!res.ok) throw await createApiError(res, 'INSTITUTIONAL_UNAVAILABLE');
     return readInstitutionalDownload(res, file);
   },
-  getExpenseProofs: async (expenseId, { signal, kind = 'expense' } = {}) => {
+  getPaymentReviews: async ({ signal } = {}) => {
+    const res = await apiFetch(`${API_BASE_URL}/ged/private/payment-reviews`, { signal, cache: 'no-store' });
+    if (!res.ok) throw await createApiError(res, 'GED_UNAVAILABLE');
+    const payload = await res.json();
+    const rows = payload?.expenses;
+    if (payload?.success !== true || payload?.readOnly !== true || !Array.isArray(rows) || rows.length > 100 ||
+      rows.some(r => typeof r?.id !== 'string' || !r.id.trim() || r.id.length > 128 || typeof r.description !== 'string') ||
+      new Set(rows.map(r => r.id)).size !== rows.length) throw gedError('GED_UNAVAILABLE');
+    return rows.map(({ id, description }) => ({ id, ref: id, description }));
+  },
+  getExpenseProofs: async (expenseId, { signal, kind = 'expense', review = false } = {}) => {
     if (!['expense', 'income'].includes(kind)) throw gedError('GED_INVALID_COMMAND');
     if (typeof expenseId !== 'string' || !expenseId || expenseId.length > 128) throw gedError('GED_UNAVAILABLE');
-    const res = await apiFetch(`${API_BASE_URL}/ged/private/${kind === 'income' ? 'income' : 'expenses'}/${encodeURIComponent(expenseId)}/documents`, { signal, cache: 'no-store' });
+    const withReview = kind === 'expense' && review === true;
+    const res = await apiFetch(`${API_BASE_URL}/ged/private/${kind === 'income' ? 'income' : 'expenses'}/${encodeURIComponent(expenseId)}/documents${withReview ? '?review=1' : ''}`, { signal, cache: 'no-store' });
     if (!res.ok) throw await createApiError(res, 'GED_UNAVAILABLE');
     const payload = await res.json();
     if (payload?.success !== true || !Array.isArray(payload.documents) || payload.documents.length > 100 ||
       payload.documents.some(row => !validGedRecord(row) || row.category !== 'finance')) throw gedError('GED_UNAVAILABLE');
+    if (withReview && payload.review !== undefined) {
+      const detail = payload.review;
+      if (detail?.expenseId !== expenseId || detail.readOnly !== true ||
+          !['NO_RECEIPT','REFERENCE_CONFLICT','CHECK_AMOUNT','TO_REVIEW'].includes(detail.status) ||
+          !Number.isInteger(detail.receipts) || detail.receipts < 0 || detail.receipts > payload.documents.length) {
+        throw gedError('GED_UNAVAILABLE');
+      }
+      return { rows: payload.documents, review: detail };
+    }
     return payload.documents;
   },
   mutatePrivateGedDocument: async (row, command, { signal } = {}) => {
