@@ -398,7 +398,15 @@ export const api = {
     const res = await apiFetch(`${API_BASE_URL}/ged/private/documents`, { signal, cache: 'no-store' });
     if (!res.ok) throw await createApiError(res, 'GED_UNAVAILABLE');
     const payload = await res.json();
-    if (payload?.success !== true || !Array.isArray(payload.approved) || payload.approved.length > 64 || !Array.isArray(payload.documents)) throw gedError('GED_UNAVAILABLE');
+    // Backward-compatible with scans-v2. Accept the expanded list only from the upgraded service.
+    const limit = payload?.approvalLimit === undefined ? 64 : payload.approvalLimit;
+    if (payload?.success !== true || ![64, 100].includes(limit) ||
+        !Array.isArray(payload.approved) || payload.approved.length > limit ||
+        !Array.isArray(payload.documents) || payload.documents.length > limit ||
+        new Set(payload.approved.map(item => item?.sha256)).size !== payload.approved.length ||
+        payload.approved.some(item => !item || !validGedRecord({ ...item, id: item.sha256 }))) {
+      throw gedError('GED_UNAVAILABLE');
+    }
     const approved = payload.approved.find(row => row.sha256 === id && row.size === file.size && row.name === file.name);
     if (!approved || !validGedRecord({ ...approved, id })) throw gedError('GED_DOCUMENT_NOT_APPROVED');
     if (approved.category !== category) throw gedError('GED_CATEGORY_MISMATCH');
