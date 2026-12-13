@@ -82,7 +82,7 @@ test.each([['jpg', 'image/jpeg'], ['jpeg', 'image/jpeg'], ['png', 'image/png']])
   expect(fetch.mock.calls.at(-1)[1].headers['Content-Type']).toBe(mime);
 });
 
-test('larger approved list works but never accepts SVG or more than 64 entries', async () => {
+test('larger approved list works but never accepts SVG or more than 64 entries without server opt-in', async () => {
   fetch.mockResolvedValue(policyReply({ approved: [approved, ...Array.from({ length: 10 }, (_, i) => ({ ...approved, sha256: String(i).padStart(64, '0') }))] }));
   await expect(api.preparePrivateGedImport(syntheticFile, 'personal')).resolves.toMatchObject({ id: sha });
   fetch.mockResolvedValue(policyReply({ approved: Array(65).fill(approved) }));
@@ -135,4 +135,24 @@ test('download rejects invalid identifiers before network access and wrong conte
   await expect(api.downloadPrivateGedDocument(record)).rejects.toThrow();
   fetch.mockResolvedValue({ ok: true, headers: new Map([['content-type', 'application/pdf']]), blob: async () => new Blob(['wrong size']) });
   await expect(api.downloadPrivateGedDocument(record)).rejects.toThrow();
+});
+
+test('scans-v3 explicitly enables 65 through 100 unique files, with the candidate last', async () => {
+  const list = count => [...Array.from({ length: count - 1 }, (_, i) =>
+    ({ ...approved, name: 'Doc ' + i + '.pdf', sha256: String(i).padStart(64, '0') })), approved];
+  const prepare = () => api.preparePrivateGedImport(syntheticFile, 'personal');
+  for (const n of [65, 100]) {
+    fetch.mockResolvedValue(policyReply({ approved: list(n), approvalLimit: 100 }));
+    await expect(prepare()).resolves.toMatchObject({ id: sha });
+  }
+  for (const patch of [
+    { approved: list(65) }, { approved: list(101), approvalLimit: 100 },
+    { approved: list(100), approvalLimit: 101 }, { approved: list(65), approvalLimit: '100' },
+    { approved: [...list(99), approved], approvalLimit: 100 },
+    { approved: [approved, null], approvalLimit: 100 },
+    { approved: list(100), approvalLimit: 100, documents: Array(101).fill(record) }
+  ]) {
+    fetch.mockResolvedValue(policyReply(patch));
+    await expect(prepare()).rejects.toThrow('GED_UNAVAILABLE');
+  }
 });
