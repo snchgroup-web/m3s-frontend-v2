@@ -21,7 +21,12 @@ const functionGlossaries = [
   { groups: CRM_GLOSSARY_GROUPS, copy: CRM_GLOSSARY_COPY, href: '/crm?tab=glossary' },
 ];
 
-const fieldOrder = ['domain', 'subdomain', 'context', 'example', 'aliases', 'related', 'avoid', 'locations', 'functions', 'modules', 'roles'];
+const extraLabels = {
+  FR: { question: 'Question', check: 'Contrôle', decision: 'Décision' },
+  DE: { question: 'Frage', check: 'Prüfung', decision: 'Entscheidung' },
+  EN: { question: 'Question', check: 'Check', decision: 'Decision' },
+};
+const fieldOrder = ['domain', 'subdomain', 'question', 'context', 'example', 'check', 'decision', 'aliases', 'related', 'avoid', 'locations', 'functions', 'modules', 'roles'];
 
 export default function CentralGlossaryDetails({ entry, language, labels, registryAvailable, entries, path }) {
   const details = entry.documentDetails || {};
@@ -30,22 +35,24 @@ export default function CentralGlossaryDetails({ entry, language, labels, regist
       .map(group => ({ domain: group.labels[language], title: copy[language].title, href })));
   const localDomains = [...new Set(contexts.map(row => row.domain))].join(' · ');
   const financeDomain = { FR: 'Finances', DE: 'Finanzen', EN: 'Finance' };
-  const fields = { ...entry.usage, ...details };
+  const fields = { ...details, ...entry.usage };
+  const extras = extraLabels[language] || extraLabels.FR;
   fields.domain = fields.domain || (entry.usage ? financeDomain[language] : localDomains);
   if (entry.usage && !fields.subdomain) fields.subdomain = localDomains;
   const related = (entry.relatedIds || []).map(id => entries.find(row => row.id === id)).filter(Boolean);
-  if (!fields.related && related.length) {
+  if (related.length) {
     fields.related = <ul>{related.map(row => <li key={row.id}>
-      <Link to={path(row.id)} className="inline-flex min-h-11 items-center underline">{row.term}</Link>
+      <Link to={path(row.id)} className="inline-flex min-h-11 items-center underline">{row.relatedLabel || row.term}</Link>
     </li>)}</ul>;
   }
-  const missing = fieldOrder.filter(key => !fields[key]);
+  const isFrench = key => details[key] && !entry.usage?.[key] && !(key === 'related' && related.length);
+  const missing = fieldOrder.filter(key => !extras[key] && !fields[key]);
   return <section className="mt-5 min-w-0 break-words">
     <h4 className="font-bold">{labels.fields}</h4>
     <dl className="mt-3 grid gap-3 text-sm">
       {fieldOrder.filter(key => fields[key]).map(key => <div key={key}>
-        <dt className="font-semibold">{labels[key]}{language !== 'FR' && details[key] && ' (FR)'}</dt>
-        <dd lang={details[key] ? 'fr' : language.toLowerCase()}>{fields[key]}</dd>
+        <dt className="font-semibold">{extras[key] || labels[key]}{language !== 'FR' && isFrench(key) && ' (FR)'}</dt>
+        <dd lang={isFrench(key) ? 'fr' : language.toLowerCase()}>{fields[key]}</dd>
       </div>)}
       {contexts.length > 0 && <div>
         <dt className="font-semibold">{labels.usedIn}</dt>

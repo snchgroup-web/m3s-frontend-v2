@@ -3,6 +3,7 @@ export const financeGlossaryNotes = {
   'FIN-MONTANT-RECU': {
     relatedIds: ['FIN-MONTANT-ENVOYE', 'FIN-FRAIS-TRANSACTION', 'FIN-MONTANT-TOTAL-DEBITE', 'FIN-TAUX-CHANGE-APPLIQUE'],
     FR: {
+      check: "En l’absence de preuve de remise, la réception reste à vérifier. Une conversion indicative ne confirme aucun versement.",
       context: "Lors du rapprochement d’un transfert, relever le montant confirmé pour le bénéficiaire, avec la date et la devise de réception.",
       aliases: "Total reçu (libellé du formulaire de recettes)",
       example: "Exemple fictif. Le payeur envoie 100 CHF et paie 5 CHF de frais. Si le reçu confirme 70 000 CFA remis au bénéficiaire, le montant reçu est de 70 000 CFA et le total débité de 105 CHF.",
@@ -10,6 +11,7 @@ export const financeGlossaryNotes = {
       locations: "Finances → Recettes, champ « Total reçu », pour un encaissement. Pour un transfert, consulter aussi le reçu du prestataire.",
     },
     EN: {
+      check: "Without evidence of delivery, receipt remains unverified. An indicative conversion does not confirm a payout.",
       context: "When reconciling a transfer, record the amount confirmed for the beneficiary, its date and the receiving currency.",
       aliases: "Total received (income form label)",
       example: "Illustrative example. The sender transfers CHF 100 and pays CHF 5 in fees. If the receipt confirms delivery of CFA 70,000, the amount received is CFA 70,000 and the total debited is CHF 105.",
@@ -17,6 +19,7 @@ export const financeGlossaryNotes = {
       locations: "Finance → Income, “Total received” field for an incoming payment. For a transfer, also check the provider’s receipt.",
     },
     DE: {
+      check: "Ohne Auszahlungsbeleg bleibt der Empfang zu prüfen. Eine indikative Umrechnung bestätigt keine Auszahlung.",
       context: "Beim Abgleich einer Überweisung den für den Empfänger bestätigten Betrag mit Datum und Empfangswährung erfassen.",
       aliases: "Erhaltener Gesamtbetrag (Bezeichnung im Einnahmenformular)",
       example: "Fiktives Beispiel. Der Absender überweist 100 CHF und zahlt 5 CHF Gebühren. Bestätigt der Beleg eine Auszahlung von 70 000 CFA, beträgt der erhaltene Betrag 70 000 CFA und die Gesamtbelastung 105 CHF.",
@@ -27,16 +30,22 @@ export const financeGlossaryNotes = {
   'FIN-MONTANT-ENVOYE': {
     relatedIds: ['FIN-MONTANT-RECU', 'FIN-FRAIS-TRANSACTION', 'FIN-MONTANT-TOTAL-DEBITE'],
     FR: {
+      check: "Sans principal documenté, laisser le montant envoyé à préciser. Le débit seul ne permet pas d’isoler les frais.",
+      locations: "Finances → Historique FX → Comparer les transferts",
       context: "Lire sur le reçu le principal confié au prestataire, dans la devise d’envoi.",
       example: "Pour un envoi fictif de 100 CHF avec 5 CHF de frais séparés, le montant envoyé est de 100 CHF.",
       avoid: "Inclure les frais séparés dans le principal.",
     },
     EN: {
+      check: "If the principal is undocumented, leave the amount sent unknown. The debit alone does not identify the fees.",
+      locations: "Finance → FX History → Compare transfers",
       context: "Read the principal in the sending currency on the provider’s receipt.",
       example: "For a sample transfer of CHF 100 with CHF 5 in separate fees, the amount sent is CHF 100.",
       avoid: "Including separate fees in the principal.",
     },
     DE: {
+      check: "Fehlt der belegte Hauptbetrag, bleibt der gesendete Betrag offen. Aus der Belastung allein lassen sich die Gebühren nicht bestimmen.",
+      locations: "Finanzen → Wechselkurshistorie → Überweisungen vergleichen",
       context: "Den überwiesenen Hauptbetrag in der Sendewährung vom Beleg ablesen.",
       example: "Bei einer fiktiven Überweisung von 100 CHF mit 5 CHF gesonderten Gebühren beträgt der gesendete Betrag 100 CHF.",
       avoid: "Gesonderte Gebühren zum Hauptbetrag zählen.",
@@ -45,16 +54,22 @@ export const financeGlossaryNotes = {
   'FIN-FRAIS-TRANSACTION': {
     relatedIds: ['FIN-MONTANT-ENVOYE', 'FIN-MONTANT-TOTAL-DEBITE', 'FIN-JUSTIFICATIF-FINANCIER'],
     FR: {
+      check: "Une ligne de frais absente reste non renseignée. Un reçu indiquant explicitement « 0 CHF de frais » confirme la gratuité pour ce transfert.",
+      locations: "Finances → Historique FX → Comparer les transferts",
       context: "Identifier sur le justificatif le coût facturé par le prestataire pour cette opération.",
       example: "Pour un envoi fictif de 100 CHF facturé 105 CHF, la ligne « frais » indique 5 CHF.",
       avoid: "Classer un écart de change inexpliqué parmi les frais.",
     },
     EN: {
+      check: "A missing fee line stays unspecified. A receipt explicitly stating “CHF 0 fees” confirms that this transfer was free of fees.",
+      locations: "Finance → FX History → Compare transfers",
       context: "Identify the fee charged for this transaction on the supporting document.",
       example: "For a sample CHF 100 transfer charged at CHF 105, the fee line shows CHF 5.",
       avoid: "Treating an unexplained exchange difference as a fee.",
     },
     DE: {
+      check: "Fehlt die Gebührenangabe, bleibt sie offen. «Gebühren 0 CHF» auf dem Beleg bestätigt die Gebührenfreiheit dieser Überweisung.",
+      locations: "Finanzen → Wechselkurshistorie → Überweisungen vergleichen",
       context: "Auf dem Beleg die vom Dienstleister für diesen Vorgang berechneten Gebühren ermitteln.",
       example: "Bei einer fiktiven Überweisung von 100 CHF mit einer Belastung von 105 CHF weist die Gebührenzeile 5 CHF aus.",
       avoid: "Eine ungeklärte Kursdifferenz als Gebühr verbuchen.",
@@ -63,34 +78,46 @@ export const financeGlossaryNotes = {
   'FIN-MONTANT-TOTAL-DEBITE': {
     relatedIds: ['FIN-MONTANT-ENVOYE', 'FIN-FRAIS-TRANSACTION', 'FIN-MONTANT-RECU'],
     FR: {
+      check: "Si le débit est inconnu, le laisser ouvert. Un total calculé n’est confirmé qu’après vérification du reçu ou du relevé.",
+      locations: "Finances → Historique FX → Comparer les transferts",
       context: "Rapprocher le total payé du reçu ou du relevé du payeur, dans la devise de débit.",
       example: "100 CHF de principal et 5 CHF de frais prélevés ensemble donnent un débit de 105 CHF.",
       avoid: "Ajouter une seconde fois des frais déjà inclus dans le total.",
     },
     EN: {
+      check: "Keep an unknown debit open. Confirm a calculated total only after checking the receipt or statement.",
+      locations: "Finance → FX History → Compare transfers",
       context: "Reconcile the total paid with the payer’s receipt or statement in the debit currency.",
       example: "CHF 100 in principal and CHF 5 in fees charged together give a total debit of CHF 105.",
       avoid: "Adding a fee that is already included in the total a second time.",
     },
     DE: {
+      check: "Eine unbekannte Belastung bleibt offen. Die berechnete Summe erst nach Prüfung von Beleg oder Auszug bestätigen.",
+      locations: "Finanzen → Wechselkurshistorie → Überweisungen vergleichen",
       context: "Die Gesamtbelastung in der Belastungswährung mit der Quittung oder dem Auszug des Zahlers abgleichen.",
       example: "100 CHF Hauptbetrag und 5 CHF gemeinsam belastete Gebühren ergeben 105 CHF Gesamtbelastung.",
       avoid: "Im Gesamtbetrag enthaltene Gebühren erneut addieren.",
     },
   },
   'FIN-TAUX-CHANGE-APPLIQUE': {
-    relatedIds: ['FIN-MONTANT-ENVOYE', 'FIN-MONTANT-RECU', 'FIN-FRAIS-TRANSACTION'],
+    relatedIds: ['FIN-MONTANT-ENVOYE', 'FIN-MONTANT-RECU', 'FIN-FRAIS-TRANSACTION', 'FIN-TAUX-CHANGE-REFERENCE'],
     FR: {
+      check: "Si le taux appliqué ne peut être établi, conserver « Non renseigné ». Un taux nul est invalide pour une conversion. Le cours de référence garde sa source et sa date.",
+      locations: "Finances → Recettes / Dépenses / Historique FX",
       context: "Vérifier la conversion sur le reçu du transfert en identifiant les deux devises et le sens du taux.",
       example: "Exemple fictif. Pour 100 CHF de principal convertis en 70 000 CFA, le taux de l’opération est de 700 CFA pour 1 CHF.",
       avoid: "Remplacer le taux du reçu par un taux indicatif du jour.",
     },
     EN: {
+      check: "If the applied rate cannot be established, keep it as “Not provided”. A zero rate is invalid for conversion. Keep the source and date with the reference rate.",
+      locations: "Finance → Revenue / Expenses / FX History",
       context: "Check the conversion on the transfer receipt, including both currencies and the direction of the rate.",
       example: "Illustrative example. A principal of CHF 100 converted to CFA 70,000 gives a transaction rate of CFA 700 per CHF.",
       avoid: "Substituting a daily indicative rate for the rate on the receipt.",
     },
     DE: {
+      check: "Kann der angewandte Kurs nicht ermittelt werden, bleibt er «Nicht angegeben». Ein Nullkurs ist für eine Umrechnung ungültig. Quelle und Datum gehören zum Referenzkurs.",
+      locations: "Finanzen → Einnahmen / Ausgaben / Wechselkurshistorie",
       context: "Die Umrechnung auf dem Überweisungsbeleg anhand beider Währungen und der Kursrichtung prüfen.",
       example: "Fiktives Beispiel. Bei 100 CHF Hauptbetrag und 70 000 CFA Auszahlungsbetrag beträgt der Transaktionskurs 700 CFA je CHF.",
       avoid: "Den Kurs auf dem Beleg durch einen indikativen Tageskurs ersetzen.",
@@ -99,14 +126,23 @@ export const financeGlossaryNotes = {
   'FIN-ECRITURE-FINANCIERE': {
     relatedIds: ['FIN-JUSTIFICATIF-FINANCIER', 'DATA-RELATION-REFERENTIELLE'],
     FR: {
+      check: "Un montant manquant appelle une vérification de la pièce avant validation. Un zéro saisi seul reste à vérifier.",
+      example: "Le reçu fictif R-A documente 20 000 CFA d’acompte pour l’atelier A. Rattacher ce reçu à l’écriture existante E-A sans saisir à nouveau l’encaissement.",
+      locations: "Finances → Recettes / Dépenses",
       context: "Relier la ligne de recette ou de dépense à sa pièce et vérifier sa date, son montant et sa devise.",
       avoid: "Prendre la présence d’une écriture pour une confirmation bancaire.",
     },
     EN: {
+      check: "Check the evidence before approving an entry with a missing amount. A zero entered without evidence still needs verification.",
+      example: "Sample receipt R-A documents a 20,000 CFA deposit for Workshop A. Link the receipt to the existing entry E-A without recording the payment again.",
+      locations: "Finance → Revenue / Expenses",
       context: "Link an income or expense entry to its evidence and check the date, amount and currency.",
       avoid: "Treating an entry as bank confirmation.",
     },
     DE: {
+      check: "Bei einem fehlenden Betrag den Beleg vor der Freigabe prüfen. Eine eingegebene Null ohne Beleg bleibt ungeprüft.",
+      example: "Die fiktive Quittung R-A belegt eine Anzahlung von 20 000 CFA für Werkstatt A. Die Quittung mit der bestehenden Buchung E-A verknüpfen, ohne die Einnahme erneut zu erfassen.",
+      locations: "Finanzen → Einnahmen / Ausgaben",
       context: "Einen Einnahmen- oder Ausgabeneintrag mit seinem Beleg verknüpfen und Datum, Betrag und Währung prüfen.",
       avoid: "Einen Eintrag mit einer Bankbestätigung gleichsetzen.",
     },
@@ -114,14 +150,23 @@ export const financeGlossaryNotes = {
   'FIN-AGREGAT-GLOBAL': {
     relatedIds: ['FIN-EXTRAIT-CHARGE', 'FIN-ECRITURE-FINANCIERE'],
     FR: {
+      check: "Un zéro confirmé compte parmi les montants connus. Si un montant manque, annoncer le sous-total connu et le nombre de montants à préciser.",
+      example: "Trois frais fictifs sont attendus. Les pièces confirment 5 CHF et 0 CHF. Le troisième montant manque. Le sous-total connu est de 5 CHF sur deux lignes renseignées, et le total reste à établir.",
+      locations: "Finances → Vue d'ensemble",
       context: "Vérifier le périmètre couvert par la source du total affiché.",
       avoid: "Additionner uniquement les lignes visibles pour annoncer le total de toutes les dépenses.",
     },
     EN: {
+      check: "A confirmed zero counts as a known amount. If any amount is missing, show the known subtotal and the number of missing amounts.",
+      example: "Of three sample fees, CHF 5 and CHF 0 are documented. The third amount is missing. The known subtotal is CHF 5 across two documented rows. The complete total remains unknown.",
+      locations: "Finance → Overview",
       context: "Check the scope covered by the source of the displayed total.",
       avoid: "Adding only visible rows and presenting the sum as total expenditure.",
     },
     DE: {
+      check: "Eine bestätigte Null zählt zu den bekannten Beträgen. Bei fehlenden Angaben die bekannte Teilsumme und die Zahl der offenen Beträge ausweisen.",
+      example: "Für drei fiktive Gebühren liegen Belege über 5 CHF und 0 CHF vor. Der dritte Betrag fehlt. Die bekannte Teilsumme der zwei belegten Zeilen beträgt 5 CHF. Der Gesamtbetrag bleibt offen.",
+      locations: "Finanzen → Übersicht",
       context: "Den Umfang der Datenquelle für die angezeigte Summe prüfen.",
       avoid: "Nur sichtbare Zeilen addieren und die Summe als Gesamtausgaben ausweisen.",
     },
@@ -129,14 +174,23 @@ export const financeGlossaryNotes = {
   'FIN-EXTRAIT-CHARGE': {
     relatedIds: ['FIN-AGREGAT-GLOBAL', 'FIN-ECRITURE-FINANCIERE'],
     FR: {
+      check: "Si aucune ligne n’est chargée, vérifier la source et les filtres avant de conclure que le total est nul.",
+      avoid: "Présenter une page filtrée comme le total de tout le registre.",
+      locations: "Finances → Recettes / Dépenses",
       context: "Lire les filtres et la pagination avant d’interpréter le sous-total affiché.",
       example: "La somme d’une page filtrée de dépenses décrit les lignes de cette page.",
     },
     EN: {
+      check: "If no rows are loaded, check the source and filters before concluding that the total is zero.",
+      avoid: "Presenting one filtered page as the total for the whole register.",
+      locations: "Finance → Revenue / Expenses",
       context: "Check filters and pagination before interpreting the displayed subtotal.",
       example: "The sum of a filtered expense page covers the rows on that page.",
     },
     DE: {
+      check: "Sind keine Zeilen geladen, zuerst Quelle und Filter prüfen. Ein leerer Auszug belegt keine Gesamtsumme von null.",
+      avoid: "Eine gefilterte Seite als Gesamtergebnis des Registers ausweisen.",
+      locations: "Finanzen → Einnahmen / Ausgaben",
       context: "Filter und Seitenauswahl prüfen, bevor die angezeigte Teilsumme interpretiert wird.",
       example: "Die Summe einer gefilterten Ausgabenseite umfasst die Zeilen dieser Seite.",
     },
@@ -144,14 +198,23 @@ export const financeGlossaryNotes = {
   'DATA-RELATION-REFERENTIELLE': {
     relatedIds: ['FIN-ECRITURE-FINANCIERE', 'FIN-JUSTIFICATIF-FINANCIER'],
     FR: {
+      check: "Un rattachement manquant se vérifie par les identifiants. Le montant, même égal à zéro, ne suffit pas à identifier une pièce.",
+      example: "Le reçu R-A est déjà relié à l’écriture E-A. Une seconde lecture des mêmes identifiants retrouve le lien existant et laisse une seule écriture.",
+      locations: "Finances → Architecture & relations",
       context: "Lors du rattachement d’une pièce GED, vérifier les identifiants de la pièce et de l’écriture concernée.",
       avoid: "Conclure à un rattachement sur la seule ressemblance des noms de fichiers.",
     },
     EN: {
+      check: "Investigate a missing link using the identifiers. An amount, including zero, cannot identify a document on its own.",
+      example: "Receipt R-A is already linked to entry E-A. Looking up the same identifiers again finds the existing link and leaves a single entry.",
+      locations: "Finance → Architecture & relations",
       context: "When linking a document, verify the document and entry identifiers.",
       avoid: "Inferring a link solely from similar filenames.",
     },
     DE: {
+      check: "Bei einer fehlenden Zuordnung die Kennungen prüfen. Auch der Betrag null identifiziert keinen Beleg eindeutig.",
+      example: "Quittung R-A ist bereits mit Buchung E-A verknüpft. Eine erneute Suche mit denselben Kennungen findet die bestehende Zuordnung. Es bleibt bei einer Buchung.",
+      locations: "Finanzen → Architektur & Beziehungen",
       context: "Beim Verknüpfen eines Dokuments die Kennungen des Dokuments und des Eintrags prüfen.",
       avoid: "Allein aus ähnlichen Dateinamen auf eine Verknüpfung schliessen.",
     },
@@ -159,14 +222,23 @@ export const financeGlossaryNotes = {
   'FIN-JUSTIFICATIF-FINANCIER': {
     relatedIds: ['FIN-ECRITURE-FINANCIERE', 'DATA-RELATION-REFERENTIELLE'],
     FR: {
+      check: "Pour la tablette T2 reçue en don, la gratuité du don ne renseigne ni d’éventuels frais de transport ni la valeur estimée de l’appareil.",
+      avoid: "Enregistrer deux dépenses parce que la facture et son reçu concernent le même règlement.",
+      locations: "Finances → Dépenses / Architecture & relations",
       context: "Pour rapprocher une opération, relever la provenance et la date de la pièce, puis retrouver l’écriture correspondante.",
       example: "Un reçu de transfert sert à vérifier la référence, les montants et les devises de l’opération.",
     },
     EN: {
+      check: "For donated tablet T2, the gift record alone says nothing about transport costs or the device’s estimated value.",
+      avoid: "Recording two expenses because both an invoice and a receipt document one payment.",
+      locations: "Finance → Expenses / Architecture & relations",
       context: "To reconcile a transaction, check the source and date of the evidence, then locate the matching entry.",
       example: "A transfer receipt identifies the reference, amounts and currencies to check.",
     },
     DE: {
+      check: "Bei der gespendeten Einheit T2 lässt die unentgeltliche Übergabe weder auf Transportkosten noch auf den geschätzten Wert des Tablets schliessen.",
+      avoid: "Für eine einzige Zahlung je eine Ausgabe für Rechnung und Quittung erfassen.",
+      locations: "Finanzen → Ausgaben / Architektur & Beziehungen",
       context: "Zum Abgleich eines Vorgangs Herkunft und Datum des Belegs prüfen und den zugehörigen Eintrag ermitteln.",
       example: "Auf einem Überweisungsbeleg lassen sich Referenz, Beträge und Währungen prüfen.",
     },

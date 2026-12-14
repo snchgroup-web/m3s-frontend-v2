@@ -146,6 +146,7 @@ const FunctionGlossary = ({
   glossaryId = 'function-glossary',
   centralReturnTo = null,
   headerAction = null,
+  renderTermNote = null,
   localTerms = {}
 }) => {
   const normalizedLanguage = normalizeLanguage(language);
@@ -373,7 +374,7 @@ const FunctionGlossary = ({
             </div>
             <p lang={selectedTerm.sourceLanguage?.toLowerCase()} className="mt-5 text-base font-semibold leading-7">{selectedTerm.shortDefinition}{selectedTerm.sourceLanguage && selectedTerm.sourceLanguage !== normalizedLanguage && ' (FR)'}</p>
             <p className="mt-3 text-sm leading-7" style={{ color: 'var(--m3s-text-secondary)' }}>{selectedTerm.detailedDefinition}</p>
-            {localTerms[selectedTerm.id]?.[normalizedLanguage] && selectedTerm.documentUrl && (
+            {localTerms[selectedTerm.id]?.[normalizedLanguage] && localTerms[selectedTerm.id][normalizedLanguage][0] !== selectedTerm.term && (
               <p className="mt-3 text-sm leading-7"><strong>{localTerms[selectedTerm.id][normalizedLanguage][0]}</strong> · {localTerms[selectedTerm.id][normalizedLanguage][1]}</p>
             )}
 
@@ -386,6 +387,7 @@ const FunctionGlossary = ({
 
             <div className="mt-6 border-t pt-5" style={{ borderColor: 'var(--m3s-border)' }}>
               <p className="text-xs leading-5" style={{ color: 'var(--m3s-text-secondary)' }}>{t.governance}</p>
+              {renderTermNote?.(selectedTerm, normalizedLanguage)}
               <a
                 className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
                 href={centralHref}

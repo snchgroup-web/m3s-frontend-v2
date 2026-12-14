@@ -14,7 +14,7 @@ test.each(['FR', 'DE', 'EN'])('reuses all central Administration definitions in 
   });
 });
 
-test('covers every Administration component and keeps unvalidated business terms explicit', () => {
+test('covers every Administration component and uses the approved central process', () => {
   const terms = getAdministrationGlossaryTerms('FR');
   const ids = terms.map(term => term.id);
 
@@ -31,7 +31,7 @@ test('covers every Administration component and keeps unvalidated business terms
     'ADM-PORTEFEUILLE-DOSSIERS',
     'ADM-DERNIERE-VERIFICATION'
   ]));
-  expect(terms.find(term => term.id === 'ADM-PROCESSUS')).toMatchObject({ status: 'candidate' });
+  expect(terms.find(term => term.id === 'ADM-PROCESSUS')).toMatchObject({ status: 'validated' });
 });
 
 test('filters the local view and opens the stable term in the Central Glossary', () => {

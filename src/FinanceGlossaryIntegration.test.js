@@ -59,5 +59,5 @@ test('opens the Finance glossary from the governed child tab', async () => {
   expect(await screen.findByRole('heading', { level: 2, name: 'Glossaire Finances' })).toBeInTheDocument();
   expect(screen.getByText('10 termes')).toBeInTheDocument();
   expect(screen.getAllByText('Définition validée').length).toBeGreaterThan(0);
-  expect(screen.getByText(/cinq notions candidates issues de l’architecture Finance/i)).toBeInTheDocument();
+  expect(screen.getByText(/Un montant absent reste distinct d’un zéro confirmé/i)).toBeInTheDocument();
 });

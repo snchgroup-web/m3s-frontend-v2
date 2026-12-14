@@ -36,7 +36,7 @@ export const STOCK_ASSETS_GLOSSARY_COPY = Object.freeze({
     source: 'Source maîtresse',
     central: 'Glossaire central 2SG',
     openCentral: 'Examiner dans le Glossaire central',
-    governance: 'Ces définitions sont candidates. Elles structurent le pilote Stock & Actifs, mais leur validation humaine reste nécessaire avant promotion dans le référentiel central.'
+    governance: 'Toute modification ou nouvelle entrée est proposée au Glossaire central, puis réutilisée dans cette vue locale après validation.'
   },
   EN: {
     eyebrow: 'LOCAL GLOSSARY · CANDIDATE DEFINITIONS',
@@ -54,7 +54,7 @@ export const STOCK_ASSETS_GLOSSARY_COPY = Object.freeze({
     source: 'Master source',
     central: '2SG Central Glossary',
     openCentral: 'Review in the Central Glossary',
-    governance: 'These definitions are candidates. They structure the Stock & Assets pilot, but still require human validation before promotion to the central reference.'
+    governance: 'Any change or new entry is proposed to the Central Glossary, then reused in this local view after validation.'
   },
   DE: {
     eyebrow: 'LOKALES GLOSSAR · BEGRIFFSDEFINITIONEN ZUR VALIDIERUNG',
@@ -72,7 +72,7 @@ export const STOCK_ASSETS_GLOSSARY_COPY = Object.freeze({
     source: 'Maßgebliche Quelle',
     central: 'Zentrales 2SG-Glossar',
     openCentral: 'Im zentralen Glossar prüfen',
-    governance: 'Diese Definitionen sind Kandidaten. Sie strukturieren den Piloten Anlagen & Vermögenswerte, müssen jedoch vor der Übernahme in die zentrale Referenz menschlich validiert werden.'
+    governance: 'Änderungen oder neue Einträge werden dem zentralen Glossar vorgeschlagen und nach Validierung in dieser lokalen Sicht wiederverwendet.'
   }
 });
 
