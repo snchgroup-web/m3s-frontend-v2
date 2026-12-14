@@ -13,6 +13,7 @@ import Finance from './Finance';
 import RH from './RH';
 import Administration from './Administration';
 import CRM from './CRM';
+import { catalogueLoginPath } from './ServiceCatalogue';
 import Production from './Production';
 import Actifs from './Actifs';
 import GED from './GED';
@@ -26,6 +27,15 @@ const PaymentTracking = lazy(() => import('./cb2/PaymentTracking'));
 const DailyReader = lazy(() => import('./DailyReader'));
 
 const DailyDevice = lazy(() => import('./DailyReader').then(module => ({ default: module.DailyDevice })));
+
+const CatalogueRoute = ({ area, children }) => {
+  const [params] = useSearchParams();
+  return (
+    <ProtectedRoute loginPath={catalogueLoginPath(area, params)}>
+      <Layout>{children}</Layout>
+    </ProtectedRoute>
+  );
+};
 
 const DashboardEntry = () => {
   const [params] = useSearchParams();
@@ -109,21 +119,13 @@ const App = () => {
             <Route
               path="/crm"
               element={
-                <ProtectedRoute>
-                  <Layout>
-                    <CRM />
-                  </Layout>
-                </ProtectedRoute>
+                <CatalogueRoute area="crm"><CRM /></CatalogueRoute>
               }
             />
             <Route
               path="/production"
               element={
-                <ProtectedRoute>
-                  <Layout>
-                    <Production />
-                  </Layout>
-                </ProtectedRoute>
+                <CatalogueRoute area="production"><Production /></CatalogueRoute>
               }
             />
             <Route

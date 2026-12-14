@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import ServiceCatalogue from './ServiceCatalogue';
 import {
   Bar,
   BarChart,
@@ -493,6 +494,7 @@ const CRM = () => {
     setActiveTab(tab);
     const params = new URLSearchParams(location.search);
     params.set('tab', tab);
+    if (tab !== 'prospects') params.delete('prestation');
     navigate(`/crm?${params.toString()}`);
   };
 
@@ -862,7 +864,10 @@ const CRM = () => {
         {activeTab === 'processes' && <FunctionProcessOverview moduleId="commercial" language={language} />}
 
         {activeTab === 'prospects' && (
-          <NextRegister title={t.prospects} purpose={t.prospectsPurpose} fields={t.prospectsFields} icon={Target} />
+          <>
+            <ServiceCatalogue area="crm" language={language} />
+            <NextRegister title={t.prospects} purpose={t.prospectsPurpose} fields={t.prospectsFields} icon={Target} />
+          </>
         )}
         {activeTab === 'clients' && (
           <div id="crm-clients-register" className="scroll-mt-24" tabIndex="-1"><NextRegister title={t.clients} purpose={t.clientsPurpose} fields={t.clientsFields} icon={Users} /></div>
