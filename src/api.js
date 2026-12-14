@@ -469,16 +469,16 @@ export const api = {
     return res.json();
   },
 
-  getLatestIntelligence: async () => {
-    const res = await apiFetch(`${API_BASE_URL}/intelligence/latest`);
+  getLatestIntelligence: async ({ signal } = {}) => {
+    const res = await apiFetch(`${API_BASE_URL}/intelligence/latest`, { signal, cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
   },
 
-  getLatestIntelligenceArtifact: async (artifactType) => {
+  getLatestIntelligenceArtifact: async (artifactType, { signal } = {}) => {
     const supportedTypes = new Set(['html', 'pdf', 'reference']);
     if (!supportedTypes.has(artifactType)) throw new Error('Type de livrable Intelligence invalide');
-    const res = await apiFetch(`${API_BASE_URL}/intelligence/latest/${artifactType}`);
+    const res = await apiFetch(`${API_BASE_URL}/intelligence/latest/${artifactType}`, { signal, cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return {
       blob: await res.blob(),
