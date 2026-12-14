@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import ServiceCatalogue from './ServiceCatalogue';
 import { Edit2, Trash2, Package, CheckCircle, AlertCircle, Wrench, X } from 'lucide-react';
 import { useLanguage } from './LanguageContext';
 import { ModulePageTabs, ModuleTabContent, ChildTabPlaceholder } from './moduleTabs';
@@ -732,6 +733,7 @@ const Production = () => {
   const selectTab = (tab) => {
     const params = new URLSearchParams(location.search);
     params.set('tab', tab);
+    if (tab !== 'services') params.delete('prestation');
     navigate(`/production?${params.toString()}`);
   };
 
@@ -990,7 +992,12 @@ const Production = () => {
         </div>}
  
         <ModuleTabContent activeTab={activeTab} className="production-active-view">
-        {activeTab === 'services' && <ProductionServices language={language} />}
+        {activeTab === 'services' && (
+          <>
+            <ServiceCatalogue area="production" language={language} />
+            <ProductionServices language={language} />
+          </>
+        )}
         {/* Vue d'ensemble */}
         {activeTab === 'overview' && <ProductionOverview language={language} onOpenServices={() => selectTab('services')} />}
  
