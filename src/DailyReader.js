@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
 import { useLanguage } from './LanguageContext';
 import { useAuth } from './AuthContext';
 import api from './api';
+import Login from './Login';
 
 const messages = {
   fr: { back: 'Retour au Daily dans M3S', reload: 'Actualiser', loading: 'Ouverture de la dernière édition…',
@@ -17,7 +18,7 @@ const messages = {
     changed: 'The date or file does not match the publication. Refresh to check the latest issue.' }
 };
 
-export const loadDaily = async (signal, lang) => {
+const verifiedDaily = async signal => {
   const { data, success } = await api.getLatestIntelligence({ signal });
   if (!success) throw new Error('Unavailable');
   if (data === null) return { status: 'empty' };
@@ -34,6 +35,13 @@ export const loadDaily = async (signal, lang) => {
   const sha = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('');
   if (sha !== data.htmlSha256.toLowerCase()) return { status: 'changed' };
 
+  return { status: 'ready', date, bytes, sha };
+};
+
+export const loadDaily = async (signal, lang) => {
+  const issue = await verifiedDaily(signal);
+  if (issue.status !== 'ready') return issue;
+  const { date, bytes } = issue;
   // The V4 standalone file assumes localStorage. The isolated viewer has no storage access.
   // Adapt its two language calls in memory only, after verifying the original bytes.
   const html = new TextDecoder().decode(bytes)
@@ -122,4 +130,94 @@ export default function DailyReader({ lang }) {
         <p role={loading ? 'status' : 'alert'}>{t[issue.status] || t.error}</p>}
     </main>
   );
+}
+
+// Private installed reader. No account details, credentials or session data leave M3S.
+// Pin the SHA-256 of the single approved HTTPS origin without advertising its private URL.
+const installedOriginHash = 'ce99d663b322d91d2749a243b106e89d71a36ed67b1e8e2bff8b5c003f72c03e';
+const hashText = async text => Array.from(new Uint8Array(
+  await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
+), n => n.toString(16).padStart(2, '0')).join('');
+
+export async function approvedHost(event, host, top, current) {
+  return host === top && host !== current && event.source === host &&
+    event.data?.type === 'daily-device:connect' && event.origin.startsWith('https://') &&
+    (await hashText(event.origin)) === installedOriginHash;
+}
+
+export function DailyDevice() {
+  const { ready, token, user, initializationFailure, logout } = useAuth();
+  const account = user?.uid || user?.id || user?.email;
+  const [origin, setOrigin] = useState('');
+  const [request, renew] = React.useReducer(n => n + 1, 0);
+  const active = React.useRef(false);
+  const signOut = React.useRef(logout);
+  signOut.current = logout;
+
+  useEffect(() => {
+    if (window.location.origin !== 'https://seneswiss-group.com') return;
+    let live = true;
+    const receive = async event => {
+      if (!await approvedHost(event, window.parent, window.top, window) || !live) return;
+      setOrigin(event.origin);
+      window.parent.postMessage({ type: 'daily-device:connected' }, event.origin);
+    };
+    window.addEventListener('message', receive);
+    return () => { live = false; window.removeEventListener('message', receive); };
+  }, []);
+
+  useEffect(() => {
+    if (!origin) return;
+    const receive = event => {
+      if (event.origin !== origin || event.source !== window.parent) return;
+      if (event.data?.type === 'daily-device:forget') signOut.current();
+      if (event.data?.type === 'daily-device:refresh' && !active.current) renew();
+    };
+    window.addEventListener('message', receive);
+    return () => window.removeEventListener('message', receive);
+  }, [origin]);
+
+  useEffect(() => {
+    if (!origin || !ready) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const notify = (kind, data) => {
+      if (!signal.aborted) window.parent.postMessage({ type: 'daily-device:' + kind, ...data }, origin);
+    };
+    if (initializationFailure) { notify('unavailable'); return; }
+    if (!token || !account) { notify('login'); return; }
+    if (token.startsWith('demo_session_')) { notify('denied'); return; }
+    active.current = true;
+    const timer = setTimeout(() => {
+      notify('unavailable');
+      controller.abort();
+      active.current = false;
+    }, 30000);
+    (async () => {
+      try {
+        const owner = await hashText('daily-v1:' + account);
+        if (signal.aborted) return;
+        notify('reading', { owner });
+        const result = await verifiedDaily(signal);
+        if (result.status !== 'ready') { notify('unavailable'); return; }
+        const { date, sha, bytes } = result;
+        notify('edition', { date, sha, bytes, owner });
+      } catch (e) {
+        notify(e.message === 'HTTP 403' ? 'denied' : e.message === 'HTTP 401' ? 'login' : 'unavailable');
+      } finally {
+        clearTimeout(timer);
+        if (!signal.aborted) active.current = false;
+      }
+    })();
+    return () => { controller.abort(); clearTimeout(timer); active.current = false; };
+  }, [origin, ready, token, account, request, initializationFailure]);
+
+  if (!origin || !ready) return <p>2SG Daily · M3S</p>;
+  if (!token || !account) {
+    if (new URLSearchParams(window.location.search).get('next') !== '/daily-device') {
+      return <Navigate replace to="/daily-device?next=%2Fdaily-device" />;
+    }
+    return <Login />;
+  }
+  return <p>2SG Daily · M3S…</p>;
 }

@@ -1,15 +1,17 @@
 import { createHash, webcrypto } from 'crypto';
-import { TextDecoder } from 'util';
+import { TextDecoder, TextEncoder } from 'util';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
-import DailyReader, { loadDaily } from './DailyReader';
+import DailyReader, { loadDaily, approvedHost } from './DailyReader';
 import { useAuth } from './AuthContext';
 import api from './api';
 
+jest.mock('./Login', () => () => null);
 jest.mock('./identityClient', () => ({ currentAccessToken: async () => 'test', signOutIdentity: async () => {} }));
 jest.mock('react-router-dom', () => ({ Link: 'a' }), { virtual: true });
 jest.mock('./AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('./LanguageContext', () => ({ useLanguage: () => ({ language: 'FR' }) }));
 const originalFetch = global.fetch;
+const originalEncoder = global.TextEncoder;
 const originalDecoder = global.TextDecoder;
 const originalCrypto = window.crypto;
 const bytes = Buffer.from('<html><body>Veille 2SG · édition</body></html>');
@@ -20,10 +22,12 @@ const file = { type: 'text/html; charset=utf-8', size: bytes.byteLength, arrayBu
 beforeAll(() => {
   Object.defineProperty(window, 'crypto', { value: webcrypto, configurable: true });
   global.TextDecoder = TextDecoder;
+  global.TextEncoder = TextEncoder;
 });
 afterAll(() => {
   Object.defineProperty(window, 'crypto', { value: originalCrypto, configurable: true });
   global.TextDecoder = originalDecoder;
+  global.TextEncoder = originalEncoder;
 });
 afterEach(() => { jest.restoreAllMocks(); global.fetch = originalFetch; });
 const mockData = data => jest.spyOn(api, 'getLatestIntelligence').mockResolvedValue({ success: true, data });
@@ -93,4 +97,15 @@ test('only the current sandbox can localize the toolbar, without a second read',
   rerender(<DailyReader lang="en" />);
   await waitFor(() => expect(container.querySelector('iframe')?.srcdoc).toContain('const lang="en"'));
   expect(container.querySelector('main').lang).toBe('en');
+});
+
+test('refuses untrusted, nested or unrelated frames before reading a private issue', async () => {
+  const parent = {}, self = {};
+  const event = { origin: 'https://untrusted.invalid', source: parent, data: { type: 'daily-device:connect' } };
+  expect(await approvedHost(event, parent, parent, self)).toBe(false);
+  expect(await approvedHost(event, parent, {}, self)).toBe(false);
+  expect(await approvedHost(event, parent, parent, parent)).toBe(false);
+  expect(await approvedHost({ ...event, source: {} }, parent, parent, self)).toBe(false);
+  expect(await approvedHost({ ...event, origin: 'null' }, parent, parent, self)).toBe(false);
+  expect(await approvedHost({ ...event, data: {} }, parent, parent, self)).toBe(false);
 });
