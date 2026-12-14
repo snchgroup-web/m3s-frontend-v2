@@ -25,6 +25,8 @@ const Boussole = lazy(() => import('./Boussole'));
 const PaymentTracking = lazy(() => import('./cb2/PaymentTracking'));
 const DailyReader = lazy(() => import('./DailyReader'));
 
+const DailyDevice = lazy(() => import('./DailyReader').then(module => ({ default: module.DailyDevice })));
+
 const DashboardEntry = () => {
   const [params] = useSearchParams();
   if (params.get('view') === 'intelligence' && params.get('lecture') === 'mobile') {
@@ -58,6 +60,7 @@ const App = () => {
             <FinanceBudgetProvider>
             <ProductionServiceSessionProvider>
             <Routes>
+            <Route path="/daily-device" element={<Suspense fallback={<BrandedLoading />}><DailyDevice /></Suspense>} />
             <Route path="/login" element={<Login />} />
             <Route path="/suivi-paiements" element={
               <ProtectedRoute loginPath="/login?next=%2Fsuivi-paiements">

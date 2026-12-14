@@ -34,7 +34,8 @@ const clearExpiredSession = () => {
   localStorage.removeItem('user');
   localStorage.setItem('session_expired', 'true');
   window.dispatchEvent(new Event('m3s:session-expired'));
-  if (window.location.pathname !== '/login') {
+  // The installed Daily owns its login view and handles the same expiry event in place.
+  if (window.location.pathname !== '/login' && window.location.pathname !== '/daily-device') {
     const next = `${window.location.pathname}${window.location.search}`;
     window.location.replace(`/login?session=expired&next=${encodeURIComponent(next)}`);
   }
