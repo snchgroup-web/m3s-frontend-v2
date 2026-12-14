@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useSearchParams } from 'react-router-dom';
 import { AuthProvider } from './AuthContext';
 import { LanguageProvider } from './LanguageContext';
 import { ThemeProvider } from './ThemeContext';
@@ -23,6 +23,21 @@ import { ProductionServiceSessionProvider } from './ProductionSharedServiceCycle
 
 const Boussole = lazy(() => import('./Boussole'));
 const PaymentTracking = lazy(() => import('./cb2/PaymentTracking'));
+const DailyReader = lazy(() => import('./DailyReader'));
+
+const DashboardEntry = () => {
+  const [params] = useSearchParams();
+  if (params.get('view') === 'intelligence' && params.get('lecture') === 'mobile') {
+    const lang = ['fr', 'de', 'en'].includes(params.get('lang')) ? params.get('lang') : '';
+    const next = '/?view=intelligence&lecture=mobile' + (lang ? '&lang=' + lang : '');
+    return (
+      <ProtectedRoute loginPath={'/login?next=' + encodeURIComponent(next)}>
+        <Suspense fallback={<BrandedLoading />}><DailyReader lang={lang} /></Suspense>
+      </ProtectedRoute>
+    );
+  }
+  return <ProtectedRoute><Layout><Dashboard /></Layout></ProtectedRoute>;
+};
 
 const boussoleFallback = (
   <div
@@ -52,16 +67,7 @@ const App = () => {
             <Route path="/account" element={<ProtectedRoute><Layout><OwnProfile /></Layout></ProtectedRoute>} />
 
             {/* Routes avec Layout (sidebar sur toutes les pages) */}
-            <Route
-              path="/"
-              element={
-                <ProtectedRoute>
-                  <Layout>
-                    <Dashboard />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
+            <Route path="/" element={<DashboardEntry />} />
 
             {/* ÉTAPE 2 Routes */}
             <Route
