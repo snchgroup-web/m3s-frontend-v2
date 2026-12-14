@@ -42,15 +42,20 @@ export function resolveGlossaryTerm(id, language, registry) {
   const translation = record.translations[language];
   const useLocal = local?.status === 'validated' && translation?.status !== 'validated';
   const source = useLocal ? local : (translation || record.translations.FR);
+  const edition = !useLocal && translation && record.edition;
+  const baseUrl = 'https://docs.google.com/document/d/' + registry.documentId + '/edit';
+  const anchor = edition?.heading || record.heading;
+  const tab = edition?.tabId ? '?tab=' + encodeURIComponent(edition.tabId) : '';
   return {
     ...source,
     id,
-    usage: usage?.[language],
-    relatedIds: usage?.relatedIds,
-    version: useLocal ? local.version : registry.version,
+    usage: translation?.usage || usage?.[language],
+    relatedIds: record.relatedIds || usage?.relatedIds,
+    relatedLabel: record.relatedLabels?.[language],
+    version: edition?.date || (useLocal ? local.version : registry.version),
     sourceLanguage: !useLocal && !translation ? 'FR' : language,
     documentDetails: { domain: record.domain, ...record.details },
-    documentUrl: 'https://docs.google.com/document/d/' + registry.documentId + '/edit#heading=' + encodeURIComponent(record.heading),
+    documentUrl: baseUrl + tab + '#heading=' + encodeURIComponent(anchor),
   };
 }
 

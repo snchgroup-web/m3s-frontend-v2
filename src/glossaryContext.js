@@ -431,8 +431,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'FIN-ECRITURE-FINANCIERE': {
-    version: 'V5.8-candidate',
-    status: 'candidate',
+    version: 'V5.8',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Écriture financière',
@@ -452,8 +452,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'FIN-AGREGAT-GLOBAL': {
-    version: 'V5.8-candidate',
-    status: 'candidate',
+    version: 'V5.8',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Agrégat global',
@@ -473,8 +473,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'FIN-EXTRAIT-CHARGE': {
-    version: 'V5.8-candidate',
-    status: 'candidate',
+    version: 'V5.8',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Extrait chargé',
@@ -494,8 +494,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'DATA-RELATION-REFERENTIELLE': {
-    version: 'V5.8-candidate',
-    status: 'candidate',
+    version: 'V5.8',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Relation référentielle',
@@ -515,8 +515,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'FIN-JUSTIFICATIF-FINANCIER': {
-    version: 'V5.8-candidate',
-    status: 'candidate',
+    version: 'V5.8',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Justificatif financier',
@@ -536,8 +536,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'ADM-PORTEFEUILLE-DOSSIERS': {
-    version: 'V5.7-candidate',
-    status: 'candidate',
+    version: 'V5.7',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Portefeuille des grands dossiers et chantiers',
@@ -557,8 +557,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'ADM-DERNIERE-VERIFICATION': {
-    version: 'V5.7-candidate',
-    status: 'candidate',
+    version: 'V5.7',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Date de dernière vérification',
@@ -579,7 +579,7 @@ const GLOSSARY_CONTEXT = {
   },
   'ADM-ARCHITECTURE-FONCTIONNELLE': {
     version: 'V5.4',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Architecture fonctionnelle',
@@ -600,49 +600,49 @@ const GLOSSARY_CONTEXT = {
   },
   'ADM-PROCESSUS': {
     version: 'V5.4',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Processus',
-        shortDefinition: 'Enchaînement coordonné d’activités qui transforme une demande ou une ressource en résultat vérifiable.',
-        detailedDefinition: 'Suite organisée d’activités reliées par un déclencheur, des rôles, des contrôles, des informations et un résultat attendu. Un processus traverse parfois plusieurs fonctions et précise le flux global, tandis qu’une procédure décrit une manière approuvée d’en exécuter une partie.'
+        shortDefinition: "Enchaînement structuré d'activités qui transforme des entrées en un résultat attendu.",
+        detailedDefinition: "Ensemble cohérent d'activités, de responsabilités, de règles, d'informations et de contrôles permettant d'obtenir un résultat utile pour un bénéficiaire interne ou externe. Un processus peut traverser plusieurs fonctions d'entreprise et être décliné en procédures."
       },
       DE: {
         term: 'Prozess',
-        shortDefinition: 'Koordinierte Folge von Tätigkeiten, die eine Anfrage oder Ressource in ein überprüfbares Ergebnis überführt.',
-        detailedDefinition: 'Geordnete Abfolge von Tätigkeiten mit Auslöser, Rollen, Kontrollen, Informationen und erwartetem Ergebnis. Ein Prozess kann mehrere Funktionen durchlaufen und beschreibt den Gesamtfluss, während ein Verfahren die genehmigte Ausführung eines Teils davon festlegt.'
+        shortDefinition: "Strukturierte Abfolge von Tätigkeiten, die Eingaben in ein erwartetes Ergebnis umwandelt.",
+        detailedDefinition: "Zusammenhängendes Bündel von Tätigkeiten, Verantwortlichkeiten, Regeln, Informationen und Kontrollen, mit dem ein nützliches Ergebnis für interne oder externe Anspruchsgruppen erzielt wird. Ein Prozess kann mehrere Unternehmensfunktionen umfassen und durch Verfahrensanweisungen konkretisiert werden."
       },
       EN: {
         term: 'Process',
-        shortDefinition: 'A coordinated sequence of activities that turns a request or resource into a verifiable result.',
-        detailedDefinition: 'An organised sequence of activities linked by a trigger, roles, controls, information and an expected result. A process may cross several functions and describes the overall flow, while a procedure sets out an approved way to perform part of it.'
+        shortDefinition: "A structured sequence of activities that transforms inputs into an expected outcome.",
+        detailedDefinition: "A coherent set of activities, responsibilities, rules, information and controls used to achieve a useful outcome for an internal or external stakeholder. A process may span several business functions and be implemented through procedures."
       }
     }
   },
   'ADM-PROCEDURE': {
     version: 'V5.4',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Procédure',
-        shortDefinition: 'Façon approuvée d’exécuter une partie d’un processus avec des étapes, rôles, contrôles et preuves.',
-        detailedDefinition: 'Description versionnée des actions à réaliser, de leur ordre, des responsabilités, contrôles, preuves attendues et exceptions possibles. Une procédure rend l’exécution reproductible et traçable sans remplacer le jugement professionnel ni la validation humaine requise.'
+        shortDefinition: "Description validée de la manière d'exécuter une activité ou une partie de processus.",
+        detailedDefinition: "Document ou instruction qui précise les étapes, rôles, règles, contrôles, preuves et exceptions nécessaires pour réaliser une activité de façon cohérente. Une procédure met en œuvre une partie d'un processus sans se confondre avec lui."
       },
       DE: {
-        term: 'Verfahren',
-        shortDefinition: 'Genehmigte Art, einen Teil eines Prozesses mit Schritten, Rollen, Kontrollen und Nachweisen auszuführen.',
-        detailedDefinition: 'Versionierte Beschreibung der auszuführenden Handlungen, ihrer Reihenfolge, Verantwortlichkeiten, Kontrollen, erwarteten Nachweise und möglichen Ausnahmen. Ein Verfahren macht die Ausführung wiederholbar und nachvollziehbar, ersetzt jedoch weder fachliches Urteil noch erforderliche menschliche Freigaben.'
+        term: "Verfahrensanweisung",
+        shortDefinition: "Freigegebene Beschreibung, wie eine Tätigkeit oder ein Teil eines Prozesses auszuführen ist.",
+        detailedDefinition: "Dokumentierte Anweisung, die die erforderlichen Schritte, Rollen, Regeln, Kontrollen, Nachweise und Ausnahmen für eine einheitliche Durchführung einer Tätigkeit festlegt. Eine Verfahrensanweisung setzt einen Teil eines Prozesses um, ohne mit diesem gleichgesetzt zu werden."
       },
       EN: {
         term: 'Procedure',
-        shortDefinition: 'An approved way to perform part of a process using defined steps, roles, controls and evidence.',
-        detailedDefinition: 'A versioned description of the actions to perform, their order, responsibilities, controls, expected evidence and possible exceptions. A procedure makes execution repeatable and traceable without replacing professional judgement or required human approval.'
+        shortDefinition: "An approved description of how to perform an activity or part of a process.",
+        detailedDefinition: "A document or instruction specifying the steps, roles, rules, controls, evidence and exceptions required to carry out an activity consistently. A procedure implements part of a process without being the same as the process itself."
       }
     }
   },
   'ADM-MANUEL-PROCEDURES': {
     version: 'V5.4',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Manuel de procédures',
@@ -663,7 +663,7 @@ const GLOSSARY_CONTEXT = {
   },
   'ADM-DOSSIER': {
     version: 'V5.4',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Dossier administratif',
@@ -684,7 +684,7 @@ const GLOSSARY_CONTEXT = {
   },
   'ADM-ARCHIVE': {
     version: 'V5.4',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Archive',
@@ -705,7 +705,7 @@ const GLOSSARY_CONTEXT = {
   },
   'ADM-CONTROLE': {
     version: 'V5.4',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Contrôle administratif',
@@ -725,8 +725,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'ADM-RAPPORT-ACTIVITE': {
-    version: 'V5.6-candidate',
-    status: 'candidate',
+    version: 'V5.6',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Rapport d’activité',
@@ -746,8 +746,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'ADM-PERIODE-REFERENCE': {
-    version: 'V5.6-candidate',
-    status: 'candidate',
+    version: 'V5.6',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Période de référence',
@@ -767,8 +767,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'ADM-VERSION-CONSOLIDEE': {
-    version: 'V5.6-candidate',
-    status: 'candidate',
+    version: 'V5.6',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Version consolidée',
@@ -789,7 +789,7 @@ const GLOSSARY_CONTEXT = {
   },
   'ADM-CONFORMITE': {
     version: 'V5.4',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Conformité',
@@ -810,7 +810,7 @@ const GLOSSARY_CONTEXT = {
   },
   'ADM-CORRESPONDANCE': {
     version: 'V5.4',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Correspondance administrative',
@@ -831,49 +831,49 @@ const GLOSSARY_CONTEXT = {
   },
   'RH-MEMBRE-FONDATEUR': {
     version: 'V5.5',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Membre fondateur',
         shortDefinition: 'Personne à l’origine de 2SG qui porte durablement le projet et participe à sa gouvernance fondatrice.',
-        detailedDefinition: 'Statut institutionnel attribué aux personnes ayant initié, constitué et soutenu durablement 2SG. Selon la règle candidate actuelle, les membres fondateurs disposent des droits d’administration M3S, sans que cela autorise l’accès aux espaces personnels d’autrui ni aux informations spécialement restreintes.'
+        detailedDefinition: "Statut institutionnel attribué aux personnes ayant initié, constitué et soutenu durablement 2SG. Le statut ne confère aucun accès automatique à M3S. Seules les habilitations accordées déterminent les accès, y compris aux données personnelles."
       },
       DE: {
         term: 'Gründungsmitglied',
         shortDefinition: 'Person, die 2SG mitbegründet hat, das Projekt dauerhaft trägt und an seiner Gründungsgouvernance mitwirkt.',
-        detailedDefinition: 'Institutioneller Status für Personen, die 2SG initiiert, gegründet und dauerhaft unterstützt haben. Nach der derzeitigen Kandidatenregel verfügen Gründungsmitglieder über M3S-Administrationsrechte, jedoch nicht automatisch über Zugriff auf persönliche Bereiche anderer oder besonders geschützte Informationen.'
+        detailedDefinition: "Institutioneller Status für Personen, die 2SG initiiert, gegründet und dauerhaft unterstützt haben. Dieser Status gewährt keinen automatischen Zugang zu M3S. Massgeblich sind die erteilten Berechtigungen, auch für Personendaten."
       },
       EN: {
         term: 'Founding member',
         shortDefinition: 'A person who originated 2SG, supports the project over time and participates in its founding governance.',
-        detailedDefinition: 'An institutional status for people who initiated, established and have durably supported 2SG. Under the current candidate rule, founding members hold M3S administration rights, without automatic access to another person’s private area or specifically restricted information.'
+        detailedDefinition: "An institutional status for people who initiated, established and have durably supported 2SG. This status grants no automatic access to M3S. Access, including access to personal data, depends on the permissions actually granted."
       }
     }
   },
   'RH-MEMBRE-ASSOCIE': {
     version: 'V5.5',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Membre associé',
-        shortDefinition: 'Membre de 2SG qui porte une fonction ou une contribution reconnue sans disposer du droit d’administration global.',
-        detailedDefinition: 'Statut institutionnel distinct du membre fondateur et du personnel d’appui. Le membre associé dispose de droits utilisateur et de droits fonctionnels élargis dans son propre périmètre. Toute dérogation supplémentaire doit être autorisée, limitée et traçable.'
+        shortDefinition: "Membre de 2SG qui assume une fonction ou apporte une contribution reconnue.",
+        detailedDefinition: "Statut institutionnel distinct du membre fondateur et du personnel d’appui. Le statut ne confère aucun accès automatique à M3S. Seules les habilitations accordées déterminent les accès, y compris aux données personnelles."
       },
       DE: {
         term: 'Assoziiertes Mitglied',
-        shortDefinition: '2SG-Mitglied mit anerkannter Funktion oder Mitwirkung, jedoch ohne globales Administrationsrecht.',
-        detailedDefinition: 'Institutioneller Status, der sich von Gründungsmitglied und Unterstützungspersonal unterscheidet. Ein assoziiertes Mitglied verfügt über Benutzerrechte und erweiterte funktionale Rechte im eigenen Bereich. Jede zusätzliche Ausnahme muss genehmigt, begrenzt und nachvollziehbar sein.'
+        shortDefinition: "2SG-Mitglied mit einer anerkannten Funktion oder einem anerkannten Beitrag.",
+        detailedDefinition: "Institutioneller Status, der sich von Gründungsmitglied und Unterstützungspersonal unterscheidet. Dieser Status gewährt keinen automatischen Zugang zu M3S. Massgeblich sind die erteilten Berechtigungen, auch für Personendaten."
       },
       EN: {
         term: 'Associate member',
-        shortDefinition: 'A 2SG member with a recognised function or contribution but no global administration right.',
-        detailedDefinition: 'An institutional status distinct from a founding member and support staff. An associate member has user rights and expanded functional rights within their own scope. Any additional exception must be authorised, limited and traceable.'
+        shortDefinition: "A 2SG member with a recognised role or contribution.",
+        detailedDefinition: "An institutional status distinct from a founding member and support staff. This status grants no automatic access to M3S. Access, including access to personal data, depends on the permissions actually granted."
       }
     }
   },
   'RH-PERSONNEL-APPUI': {
     version: 'V5.5',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Personnel d’appui',
@@ -894,28 +894,28 @@ const GLOSSARY_CONTEXT = {
   },
   'RH-FONCTION-ENTREPRISE': {
     version: 'V5.5',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
-        term: 'Fonction d’entreprise',
-        shortDefinition: 'Ensemble stable de responsabilités et capacités nécessaires au fonctionnement de 2SG.',
-        detailedDefinition: 'Domaine durable comme Administration, Finances, Ressources Humaines ou Production, défini par sa finalité, ses processus, décisions, compétences et résultats. Une fonction ne se confond ni avec une personne, ni avec un département, ni avec un projet, ni avec le module M3S qui l’outille.'
+        term: "Fonction d'entreprise",
+        shortDefinition: "Grand domaine de responsabilité nécessaire au fonctionnement et au développement de 2SG.",
+        detailedDefinition: "Regroupement stable de finalités, responsabilités, compétences, processus et ressources contribuant à la mission de 2SG. Une fonction d'entreprise ne correspond pas nécessairement à un département, une équipe ou une personne."
       },
       DE: {
         term: 'Unternehmensfunktion',
-        shortDefinition: 'Dauerhafter Verantwortungs- und Fähigkeitsbereich, der für das Funktionieren von 2SG erforderlich ist.',
-        detailedDefinition: 'Beständiger Bereich wie Verwaltung, Finanzen, Personalwesen oder Produktion, definiert durch Zweck, Prozesse, Entscheidungen, Kompetenzen und Ergebnisse. Eine Funktion ist weder eine Person noch eine Abteilung, ein Projekt oder das M3S-Modul, das sie unterstützt.'
+        shortDefinition: "Übergeordneter Verantwortungsbereich, der für den Betrieb und die Entwicklung von 2SG erforderlich ist.",
+        detailedDefinition: "Dauerhafte Bündelung von Zielen, Verantwortlichkeiten, Kompetenzen, Prozessen und Ressourcen, die zur Mission von 2SG beiträgt. Eine Unternehmensfunktion entspricht nicht zwingend einer Abteilung, einem Team oder einer einzelnen Person."
       },
       EN: {
         term: 'Business function',
-        shortDefinition: 'A stable set of responsibilities and capabilities required for 2SG to operate.',
-        detailedDefinition: 'A durable domain such as Administration, Finance, Human Resources or Production, defined by its purpose, processes, decisions, skills and outcomes. A function is not a person, department, project or the M3S module that supports it.'
+        shortDefinition: "A major area of responsibility required for the operation and development of 2SG.",
+        detailedDefinition: "A stable grouping of purposes, responsibilities, capabilities, processes and resources contributing to the mission of 2SG. A business function does not necessarily correspond to a department, team or individual."
       }
     }
   },
   'RH-ROLE': {
     version: 'V5.5',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Rôle',
@@ -936,7 +936,7 @@ const GLOSSARY_CONTEXT = {
   },
   'RH-RESPONSABILITE-FONCTIONNELLE': {
     version: 'V5.5',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Responsabilité fonctionnelle',
@@ -957,7 +957,7 @@ const GLOSSARY_CONTEXT = {
   },
   'RH-DELEGATION': {
     version: 'V5.5',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Délégation fonctionnelle',
@@ -978,7 +978,7 @@ const GLOSSARY_CONTEXT = {
   },
   'RH-EQUIPE': {
     version: 'V5.5',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Équipe',
@@ -999,28 +999,28 @@ const GLOSSARY_CONTEXT = {
   },
   'RH-COMPETENCE': {
     version: 'V5.5',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Compétence',
-        shortDefinition: 'Capacité mobilisable combinant connaissances, savoir-faire et comportements pour produire un résultat attendu.',
-        detailedDefinition: 'Capacité démontrée ou à développer dans un contexte donné. Elle peut être acquise par expérience, formation, pratique ou accompagnement et doit être reliée à des preuves adaptées. Une compétence ne se réduit ni à un diplôme, ni à un poste, ni à un droit d’accès.'
+        shortDefinition: "Capacité d’une personne à mobiliser ses connaissances et son expérience pour agir dans une situation concrète.",
+        detailedDefinition: "Devant deux versements du même montant, la personne chargée du contrôle sait quelle pièce demander pour les distinguer."
       },
       DE: {
         term: 'Kompetenz',
-        shortDefinition: 'Einsetzbare Fähigkeit aus Wissen, Können und Verhalten zur Erzielung eines erwarteten Ergebnisses.',
-        detailedDefinition: 'In einem bestimmten Kontext nachgewiesene oder zu entwickelnde Fähigkeit. Sie kann durch Erfahrung, Ausbildung, Praxis oder Begleitung erworben werden und ist mit geeigneten Nachweisen zu verbinden. Kompetenz ist weder nur ein Abschluss noch eine Stelle oder ein Zugriffsrecht.'
+        shortDefinition: "Die Fähigkeit einer Person, ihr Wissen und ihre Erfahrung in einer konkreten Situation einzusetzen.",
+        detailedDefinition: "Bei zwei Zahlungen in gleicher Höhe weiss die zuständige Person, welchen Beleg sie anfordern muss, um die Zahlungen auseinanderzuhalten."
       },
       EN: {
-        term: 'Competency',
-        shortDefinition: 'An applicable capability combining knowledge, know-how and behaviours to produce an expected outcome.',
-        detailedDefinition: 'A capability demonstrated or developed in a given context. It may be acquired through experience, training, practice or support and should be linked to appropriate evidence. A competency is not merely a qualification, position or access right.'
+        term: "Competence",
+        shortDefinition: "A person’s ability to apply knowledge and experience in a specific situation.",
+        detailedDefinition: "When two payments have the same amount, the reviewer knows which document to request to tell them apart."
       }
     }
   },
   'STOCK-STOCK': {
     version: 'V5.3',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Stock',
@@ -1041,7 +1041,7 @@ const GLOSSARY_CONTEXT = {
   },
   'STOCK-INVENTAIRE': {
     version: 'V5.3',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Inventaire',
@@ -1062,7 +1062,7 @@ const GLOSSARY_CONTEXT = {
   },
   'STOCK-LOCALISATION': {
     version: 'V5.3',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: "Localisation d'un bien",
@@ -1083,7 +1083,7 @@ const GLOSSARY_CONTEXT = {
   },
   'STOCK-ETAT-BIEN': {
     version: 'V5.3',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: "État d'un bien",
@@ -1104,7 +1104,7 @@ const GLOSSARY_CONTEXT = {
   },
   'ACTIF-ACTIF': {
     version: 'V5.3',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Actif',
@@ -1125,7 +1125,7 @@ const GLOSSARY_CONTEXT = {
   },
   'ACTIF-IMMOBILISATION': {
     version: 'V5.3',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Immobilisation',
@@ -1146,7 +1146,7 @@ const GLOSSARY_CONTEXT = {
   },
   'ACTIF-COUT-ACQUISITION': {
     version: 'V5.3',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: "Coût d'acquisition",
@@ -1167,7 +1167,7 @@ const GLOSSARY_CONTEXT = {
   },
   'ACTIF-VALEUR-ESTIMEE': {
     version: 'V5.3',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Valeur estimée',
@@ -1188,7 +1188,7 @@ const GLOSSARY_CONTEXT = {
   },
   'ACTIF-REGISTRE-FONCIER': {
     version: 'V5.3',
-    status: 'candidate',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Registre foncier opérationnel',
@@ -1250,8 +1250,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'CRM-PROSPECT': {
-    version: 'V5.1-candidate',
-    status: 'candidate',
+    version: 'V5.1',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Prospect',
@@ -1271,8 +1271,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'CRM-LEAD': {
-    version: 'V5.1-candidate',
-    status: 'candidate',
+    version: 'V5.1',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Lead',
@@ -1292,8 +1292,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'CRM-CLIENT': {
-    version: 'V5.1-candidate',
-    status: 'candidate',
+    version: 'V5.1',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Client',
@@ -1313,8 +1313,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'CRM-OPPORTUNITE': {
-    version: 'V5.1-candidate',
-    status: 'candidate',
+    version: 'V5.1',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Opportunité commerciale',
@@ -1334,8 +1334,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'CRM-PIPELINE': {
-    version: 'V5.1-candidate',
-    status: 'candidate',
+    version: 'V5.1',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Pipeline commercial',
@@ -1355,8 +1355,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'CRM-VENTE': {
-    version: 'V5.1-candidate',
-    status: 'candidate',
+    version: 'V5.1',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Vente',
@@ -1376,8 +1376,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'CRM-PROCHAINE-ACTION': {
-    version: 'V5.1-candidate',
-    status: 'candidate',
+    version: 'V5.1',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Prochaine action CRM',
@@ -1397,8 +1397,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'SOC-DONATEUR': {
-    version: 'V5.1-candidate',
-    status: 'candidate',
+    version: 'V5.1',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Donateur',
@@ -1418,8 +1418,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'SOC-BENEFICIAIRE': {
-    version: 'V5.1-candidate',
-    status: 'candidate',
+    version: 'V5.1',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Bénéficiaire',
@@ -1439,8 +1439,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'PROD-COMMANDE-CLIENT': {
-    version: 'V5.2-candidate',
-    status: 'candidate',
+    version: 'V5.2',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Commande client',
@@ -1460,8 +1460,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'PROD-ORDRE-FABRICATION': {
-    version: 'V5.2-candidate',
-    status: 'candidate',
+    version: 'V5.2',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Ordre de fabrication',
@@ -1481,8 +1481,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'PROD-LOT-PRODUCTION': {
-    version: 'V5.2-candidate',
-    status: 'candidate',
+    version: 'V5.2',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Lot de production',
@@ -1502,8 +1502,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'PROD-FABRICATION': {
-    version: 'V5.2-candidate',
-    status: 'candidate',
+    version: 'V5.2',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Fabrication',
@@ -1523,8 +1523,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'PROD-NOMENCLATURE': {
-    version: 'V5.2-candidate',
-    status: 'candidate',
+    version: 'V5.2',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Nomenclature de fabrication',
@@ -1544,8 +1544,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'PROD-GAMME-OPERATOIRE': {
-    version: 'V5.2-candidate',
-    status: 'candidate',
+    version: 'V5.2',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Gamme opératoire',
@@ -1565,8 +1565,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'PROD-CONTROLE-QUALITE': {
-    version: 'V5.2-candidate',
-    status: 'candidate',
+    version: 'V5.2',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Contrôle qualité',
@@ -1586,8 +1586,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'PROD-FOURNISSEUR': {
-    version: 'V5.2-candidate',
-    status: 'candidate',
+    version: 'V5.2',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Fournisseur',
@@ -1607,8 +1607,8 @@ const GLOSSARY_CONTEXT = {
     }
   },
   'PROD-LIVRAISON': {
-    version: 'V5.2-candidate',
-    status: 'candidate',
+    version: 'V5.2',
+    status: 'validated',
     translations: {
       FR: {
         term: 'Livraison',
@@ -1632,7 +1632,10 @@ const GLOSSARY_CONTEXT = {
 export const getGlossaryContextEntry = (termId, language = 'FR') => {
   const normalizedLanguage = ['FR', 'DE', 'EN'].includes(language) ? language : 'FR';
   const local = DASHBOARD_TERMS[termId]?.[normalizedLanguage];
-  if (local) return { id: termId, version: 'M3S', status: 'candidate', term: local[0], shortDefinition: local[1], detailedDefinition: '' };
+  if (local) {
+    const [term, shortDefinition, definition] = local;
+    return { id: termId, version: 'M3S · 14.12.2026', status: 'validated', term, shortDefinition, ...definition };
+  }
   const entry = GLOSSARY_CONTEXT[termId];
   if (!entry?.translations) return null;
 

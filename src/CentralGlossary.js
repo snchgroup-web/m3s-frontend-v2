@@ -75,7 +75,7 @@ export default function CentralGlossary({ termId, language, returnTo, onReturn, 
     listHeading.current?.focus();
   }
   return <section className="m3s-panel min-w-0 space-y-4 p-4 sm:p-6" aria-label={t.title}>
-    <h2 ref={heading} tabIndex={-1} className="m3s-page-title scroll-mt-24">{t.title}{registry && ' · ' + registry.version}</h2>
+    <h2 ref={heading} tabIndex={-1} className="m3s-page-title scroll-mt-24">{t.title}{registry && ' · ' + (registry.edition?.date || registry.version)}</h2>
     {!registry && <p role="status">{failed ? t.unavailable : t.loading}</p>}
     {termId ? <>
       <Link to={path()} className="m3s-secondary-button inline-flex min-h-11 items-center px-3">{t.browse} ({entries.length})</Link>
@@ -111,8 +111,8 @@ export default function CentralGlossary({ termId, language, returnTo, onReturn, 
         <button type="button" disabled={page >= pages} className="m3s-secondary-button min-h-11 px-3" onClick={() => changePage(page + 1)}>{t.next}</button>
       </nav>}
       {registry && <p className="text-sm">
-        <a className="inline-flex min-h-11 items-center underline" href={'https://docs.google.com/document/d/' + registry.documentId + '/edit'}>{t.reference} · {registry.sourceId}</a>
-        {' · '}{new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(registry.reviewed + 'T00:00:00Z'))}
+        <a className="inline-flex min-h-11 items-center underline" href={'https://docs.google.com/document/d/' + registry.documentId + '/edit' + (registry.edition?.tabId ? '?tab=' + encodeURIComponent(registry.edition.tabId) : '')}>{t.reference} · {registry.sourceId}</a>
+        {' · '}{new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date((registry.edition?.date || registry.reviewed) + 'T00:00:00Z'))}
       </p>}
     </>}
     {!current && <button type="button" className="m3s-secondary-button min-h-11 px-3" onClick={onReturn}>{returnLabel}</button>}

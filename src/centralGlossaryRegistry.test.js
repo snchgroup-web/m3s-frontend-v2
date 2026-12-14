@@ -23,3 +23,31 @@ test('marks the source language for an untranslated documentary term and retains
   expect(resolveGlossaryTerm('DB-FRAICHEUR', 'DE', null)).toMatchObject({ term: 'Aktualität' });
   expect(resolveGlossaryTerm('undefined-id', 'FR', registry)).toBeNull();
 });
+
+test.each(['FR', 'DE', 'EN'])('keeps one entry, the current GED anchor and localised usage in %s', language => {
+  const entry = {
+    id: 'OPS-PROCEDURE', heading: 'h.legacy', details: { context: 'Ancien contexte' },
+    translations: { [language]: { ...fr, usage: { context: language, example: 'T1' } } },
+    edition: { date: '2026-12-14', tabId: 't.release', heading: 'h.current' },
+    relatedIds: ['OPS-PROCESSUS'],
+  };
+  const current = { ...registry, entries: [...registry.entries, entry] };
+  expect(centralTermIds(current).filter(id => id === entry.id)).toHaveLength(1);
+  const resolved = resolveGlossaryTerm('ADM-PROCEDURE', language, current);
+  expect(resolved).toMatchObject({
+    id: 'ADM-PROCEDURE', version: '2026-12-14', status: 'validated', sourceLanguage: language,
+    usage: { context: language, example: 'T1' }, relatedIds: ['OPS-PROCESSUS'],
+    documentUrl: 'https://docs.google.com/document/d/native-document/edit?tab=t.release#heading=h.current',
+  });
+});
+
+test('translating a link label does not approve the target or translate its definition', () => {
+  const current = { ...registry, entries: [{
+    id: 'GOUV-VALIDATION-HUMAINE', heading: 'h.external', relatedLabels: { DE: 'Freigabe' },
+    translations: { FR: { ...fr, status: 'candidate' } },
+  }] };
+  expect(resolveGlossaryTerm('GOUV-VALIDATION-HUMAINE', 'DE', current)).toMatchObject({
+    relatedLabel: 'Freigabe', sourceLanguage: 'FR', status: 'candidate',
+  });
+  expect(resolveGlossaryTerm('FIN-TAUX-CHANGE-REFERENCE', 'FR', current).status).toBe('candidate');
+});

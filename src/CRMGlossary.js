@@ -36,7 +36,7 @@ export const CRM_GLOSSARY_COPY = Object.freeze({
     source: 'Source maîtresse',
     central: 'Glossaire central 2SG',
     openCentral: 'Examiner dans le Glossaire central',
-    governance: 'Ces neuf définitions sont candidates. Elles doivent être relues et validées avant tout usage institutionnel.'
+    governance: 'Toute modification ou nouvelle entrée est proposée au Glossaire central, puis réutilisée dans cette vue locale après validation.'
   },
   EN: {
     eyebrow: 'LOCAL GLOSSARY · CANDIDATE DEFINITIONS',
@@ -54,7 +54,7 @@ export const CRM_GLOSSARY_COPY = Object.freeze({
     source: 'Master source',
     central: '2SG Central Glossary',
     openCentral: 'Review in the Central Glossary',
-    governance: 'These nine definitions are candidates. They require review and validation before institutional use.'
+    governance: 'Any change or new entry is proposed to the Central Glossary, then reused in this local view after validation.'
   },
   DE: {
     eyebrow: 'LOKALES GLOSSAR · BEGRIFFSDEFINITIONEN ZUR VALIDIERUNG',
@@ -72,7 +72,7 @@ export const CRM_GLOSSARY_COPY = Object.freeze({
     source: 'Maßgebliche Quelle',
     central: 'Zentrales 2SG-Glossar',
     openCentral: 'Im zentralen Glossar prüfen',
-    governance: 'Diese neun Definitionen sind Kandidaten. Vor einer institutionellen Nutzung müssen sie geprüft und validiert werden.'
+    governance: 'Änderungen oder neue Einträge werden dem zentralen Glossar vorgeschlagen und nach Validierung in dieser lokalen Sicht wiederverwendet.'
   }
 });
 

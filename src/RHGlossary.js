@@ -36,7 +36,7 @@ export const RH_GLOSSARY_COPY = Object.freeze({
     source: 'Source maîtresse',
     central: 'Glossaire central 2SG',
     openCentral: 'Examiner dans le Glossaire central',
-    governance: 'Ces définitions sont candidates. Elles structurent le pilote Ressources Humaines, mais leur validation humaine reste nécessaire avant promotion dans le référentiel central.'
+    governance: "Une responsabilité métier ne donne aucun accès automatique à M3S. Les habilitations accordées déterminent les accès."
   },
   EN: {
     eyebrow: 'LOCAL GLOSSARY · CANDIDATE DEFINITIONS',
@@ -54,7 +54,7 @@ export const RH_GLOSSARY_COPY = Object.freeze({
     source: 'Master source',
     central: '2SG Central Glossary',
     openCentral: 'Review in the Central Glossary',
-    governance: 'These definitions are candidates. They structure the Human Resources pilot, but still require human validation before promotion to the central reference.'
+    governance: "Business responsibilities grant no automatic access to M3S. Access depends on the permissions granted."
   },
   DE: {
     eyebrow: 'LOKALES GLOSSAR · BEGRIFFSDEFINITIONEN ZUR VALIDIERUNG',
@@ -72,7 +72,7 @@ export const RH_GLOSSARY_COPY = Object.freeze({
     source: 'Maßgebliche Quelle',
     central: 'Zentrales 2SG-Glossar',
     openCentral: 'Im zentralen Glossar prüfen',
-    governance: 'Diese Definitionen sind Kandidaten. Sie strukturieren den Piloten Personalwesen, müssen jedoch vor der Übernahme in die zentrale Referenz menschlich validiert werden.'
+    governance: "Fachliche Verantwortung gewährt keinen automatischen Zugang zu M3S. Massgeblich sind die erteilten Berechtigungen."
   }
 });
 

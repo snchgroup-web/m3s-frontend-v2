@@ -4,22 +4,21 @@ import FinanceGlossary, { FINANCE_GLOSSARY_GROUPS, getFinanceGlossaryTerms } fro
 import { financeGlossaryNotes } from './financeGlossaryNotes';
 import { GLOSSARY_CONTEXT_IDS } from './glossaryContext';
 
-test.each(['FR', 'DE', 'EN'])('separates the five validated Finance terms from five architecture candidates in %s', language => {
+test.each(['FR', 'DE', 'EN'])('keeps all ten approved terms and the reference rate separate in %s', language => {
   const terms = getFinanceGlossaryTerms(language);
   const validatedTerms = terms.filter(term => term.status === 'validated');
-  const candidateTerms = terms.filter(term => term.status === 'candidate');
 
   expect(terms).toHaveLength(10);
-  expect(validatedTerms).toHaveLength(5);
-  expect(candidateTerms).toHaveLength(5);
+  expect(validatedTerms).toHaveLength(10);
+  expect(terms.map(term => term.id)).not.toContain('FIN-TAUX-CHANGE-REFERENCE');
   terms.forEach(term => {
     expect(term.id).toMatch(/^(FIN|DATA)-/);
     expect(term.term).toBeTruthy();
     expect(term.shortDefinition).toBeTruthy();
     expect(term.detailedDefinition).toBeTruthy();
   });
-  validatedTerms.forEach(term => expect(term.version).toBe('V5.3'));
-  candidateTerms.forEach(term => expect(term.version).toBe('V5.8-candidate'));
+  expect(terms.filter(term => term.version === 'V5.3')).toHaveLength(5);
+  expect(terms.filter(term => term.version === 'V5.8')).toHaveLength(5);
 });
 
 test('shows the validated status and opens the stable central entry', () => {
@@ -29,6 +28,9 @@ test('shows the validated status and opens the stable central entry', () => {
   fireEvent.click(screen.getByRole('button', { name: /^Taux de change appliqué/i }));
 
   expect(screen.getByText('Définition validée')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Taux de change de référence' })).toHaveAttribute(
+    'href', '/ged?tab=knowledge&term=FIN-TAUX-CHANGE-REFERENCE&returnTo=finance-glossary'
+  );
   expect(screen.getByText('FIN-TAUX-CHANGE-APPLIQUE')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Examiner dans le Glossaire central' })).toHaveAttribute(
     'href',
@@ -36,13 +38,13 @@ test('shows the validated status and opens the stable central entry', () => {
   );
 });
 
-test('marks an architecture term as candidate and keeps its stable central link', () => {
+test('shows an approved architecture term and keeps its stable central link', () => {
   render(<FinanceGlossary language="FR" />);
 
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'agrégat global' } });
   fireEvent.click(screen.getByRole('button', { name: /^Agrégat global/i }));
 
-  expect(screen.getByText('Définition proposée')).toBeInTheDocument();
+  expect(screen.getByText('Définition validée')).toBeInTheDocument();
   expect(screen.getByText('FIN-AGREGAT-GLOBAL')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Examiner dans le Glossaire central' })).toHaveAttribute(
     'href',
