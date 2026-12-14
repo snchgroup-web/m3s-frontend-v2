@@ -1,11 +1,14 @@
 import { createHash, webcrypto } from 'crypto';
 import { TextDecoder } from 'util';
-import { loadDaily } from './DailyReader';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
+import DailyReader, { loadDaily } from './DailyReader';
+import { useAuth } from './AuthContext';
 import api from './api';
 
 jest.mock('./identityClient', () => ({ currentAccessToken: async () => 'test', signOutIdentity: async () => {} }));
 jest.mock('react-router-dom', () => ({ Link: 'a' }), { virtual: true });
 jest.mock('./AuthContext', () => ({ useAuth: jest.fn() }));
+jest.mock('./LanguageContext', () => ({ useLanguage: () => ({ language: 'FR' }) }));
 const originalFetch = global.fetch;
 const originalDecoder = global.TextDecoder;
 const originalCrypto = window.crypto;
@@ -56,4 +59,38 @@ test('refusal of HTML access does not fall back to demo content', async () => {
   mockData(metadata);
   global.fetch = jest.fn().mockResolvedValue({ ok: false, status: 403 });
   await expect(loadDaily(signal, 'fr')).rejects.toThrow('403');
+});
+
+test('only the current sandbox can localize the toolbar, without a second read', async () => {
+  const doc = Buffer.from(`<html><script>const lang=localStorage.getItem('2sg_lang');localStorage.setItem('2sg_lang',lang)</script></html>`);
+  const read = mockData({ ...metadata, htmlSha256: createHash('sha256').update(doc).digest('hex') });
+  const html = jest.spyOn(api, 'getLatestIntelligenceArtifact').mockResolvedValue({
+    blob: { ...file, size: doc.length, arrayBuffer: async () => doc }
+  });
+  useAuth.mockReturnValue({ user: { id: 'test' }, token: 'test' });
+  const { container, getByRole, findByTitle, rerender } = render(<DailyReader lang="fr" />);
+  const title = '2SG Daily Intelligence Dashboard';
+  const frame = await findByTitle(title);
+  expect(frame.srcdoc).toContain("parent.postMessage({type:'2sg:daily:language',language:lang}," + JSON.stringify(window.location.origin));
+  expect(frame.srcdoc).not.toContain('localStorage');
+  const notify = (language, source = frame.contentWindow, origin = 'null', type = '2sg:daily:language') =>
+    act(() => { window.dispatchEvent(new MessageEvent('message', { source, origin, data: { type, language } })); });
+  notify('en', window);
+  notify('en', frame.contentWindow, window.location.origin);
+  notify('it');
+  notify('en', frame.contentWindow, 'null', 'other');
+  expect(container.querySelector('main').lang).toBe('fr');
+  notify('en');
+  expect(getByRole('button', { name: 'Refresh' })).toBeTruthy();
+  notify('de');
+  expect(container.querySelector('time').textContent).toBe('14.12.2026');
+  expect(container.querySelector('iframe')).toBe(frame);
+  expect(read).toHaveBeenCalledTimes(1);
+  expect(html).toHaveBeenCalledTimes(1);
+  fireEvent.click(getByRole('button', { name: 'Aktualisieren' }));
+  await waitFor(() => expect(container.querySelector('iframe')?.srcdoc).toContain('const lang="de"'));
+  expect(html).toHaveBeenCalledTimes(2);
+  rerender(<DailyReader lang="en" />);
+  await waitFor(() => expect(container.querySelector('iframe')?.srcdoc).toContain('const lang="en"'));
+  expect(container.querySelector('main').lang).toBe('en');
 });

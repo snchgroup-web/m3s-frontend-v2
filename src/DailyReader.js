@@ -38,19 +38,38 @@ export const loadDaily = async (signal, lang) => {
   // Adapt its two language calls in memory only, after verifying the original bytes.
   const html = new TextDecoder().decode(bytes)
     .replace("localStorage.getItem('2sg_lang')", JSON.stringify(lang))
-    .replace("localStorage.setItem('2sg_lang',lang)", 'void 0');
+    .replace("localStorage.setItem('2sg_lang',lang)",
+      `parent.postMessage({type:'2sg:daily:language',language:lang},${JSON.stringify(window.location.origin)})`);
   return { status: 'ready', date, html };
 };
 
 export default function DailyReader({ lang }) {
   const { language } = useLanguage();
   const { user, token } = useAuth();
-  const locale = messages[lang] ? lang : (language || 'FR').toLowerCase();
+  const preferred = (lang || language || 'fr').toLowerCase();
+  const initialLocale = ['fr', 'de', 'en'].includes(preferred) ? preferred : 'fr';
+  const [locale, setLocale] = useState(initialLocale);
+  const frame = React.useRef(null);
+  const nextLanguage = React.useRef(initialLocale);
   const t = messages[locale] || messages.fr;
   const [generation, refresh] = React.useReducer(n => n + 1, 0);
   const [issue, setIssue] = useState({ status: 'loading' });
   const account = user?.uid || user?.id || user?.email;
   const demo = !token || token.startsWith('demo_session_');
+  useEffect(() => {
+    // Keep the switch local to this reader. A language change must not fetch the file again.
+    nextLanguage.current = initialLocale;
+    setLocale(initialLocale);
+    const onLanguage = event => {
+      if (!frame.current || event.source !== frame.current.contentWindow || event.origin !== 'null') return;
+      if (event.data?.type !== '2sg:daily:language' || !['fr', 'de', 'en'].includes(event.data.language)) return;
+      nextLanguage.current = event.data.language;
+      setLocale(event.data.language);
+    };
+    window.addEventListener('message', onLanguage);
+    return () => window.removeEventListener('message', onLanguage);
+  }, [initialLocale, account, demo]);
+
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
@@ -69,7 +88,7 @@ export default function DailyReader({ lang }) {
     const read = async () => {
       try {
         if (demo) throw new Error('Session required');
-        const result = await loadDaily(signal, locale);
+        const result = await loadDaily(signal, nextLanguage.current);
         if (!signal.aborted) setIssue({ ...result, account });
       } catch {
         if (!signal.aborted) setIssue({ status: 'error' });
@@ -82,7 +101,7 @@ export default function DailyReader({ lang }) {
       window.removeEventListener('pagehide', hide);
       window.removeEventListener('pageshow', restore);
     };
-  }, [account, demo, generation, locale]);
+  }, [account, demo, generation, initialLocale]);
 
   const ready = !demo && issue.status === 'ready' && account === issue.account;
   const loading = issue.status === 'loading';
@@ -97,7 +116,7 @@ export default function DailyReader({ lang }) {
           <RefreshCw size={18} /><span>{t.reload}</span>
         </button>
       </nav>
-      {ready ? <iframe title="2SG Daily Intelligence Dashboard" referrerPolicy="no-referrer"
+      {ready ? <iframe ref={frame} title="2SG Daily Intelligence Dashboard" referrerPolicy="no-referrer"
         sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads"
         srcDoc={issue.html} /> :
         <p role={loading ? 'status' : 'alert'}>{t[issue.status] || t.error}</p>}
