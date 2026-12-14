@@ -31,10 +31,11 @@ const DashboardEntry = () => {
   const [params] = useSearchParams();
   if (params.get('view') === 'intelligence' && params.get('lecture') === 'mobile') {
     const lang = ['fr', 'de', 'en'].includes(params.get('lang')) ? params.get('lang') : '';
-    const next = '/?view=intelligence&lecture=mobile' + (lang ? '&lang=' + lang : '');
+    const guide = params.get('guide') === '1';
+    const next = '/?view=intelligence&lecture=mobile' + (lang ? '&lang=' + lang : '') + (guide ? '&guide=1' : '');
     return (
       <ProtectedRoute loginPath={'/login?next=' + encodeURIComponent(next)}>
-        <Suspense fallback={<BrandedLoading />}><DailyReader lang={lang} /></Suspense>
+        <Suspense fallback={<BrandedLoading />}><DailyReader lang={lang} openGuide={guide} /></Suspense>
       </ProtectedRoute>
     );
   }

@@ -21,6 +21,7 @@ import {
   Warehouse
 } from 'lucide-react';
 import api from './api';
+import { driveFile, referenceText } from './dailyGuide';
 import DashboardGovernanceViews from './DashboardGovernanceViews';
 import InstitutionalProgramOverview from './InstitutionalProgramOverview';
 import { ModulePageTabs } from './moduleTabs';
@@ -219,7 +220,17 @@ export const resolveFunctionMapSelection = (search = '') => {
 };
 
 const appendInlineReferenceText = (documentRef, node, value) => {
-  String(value || '').split(/(\*\*[^*]+\*\*|`[^`]+`)/g).filter(Boolean).forEach((part) => {
+  String(value || '').split(/(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|`[^`]+`)/g).filter(Boolean).forEach((part) => {
+    const match = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (match && driveFile(match[2])) {
+      const link = documentRef.createElement('a');
+      link.textContent = match[1];
+      link.href = match[2];
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      node.appendChild(link);
+      return;
+    }
     if (part.startsWith('**') && part.endsWith('**')) {
       const strong = documentRef.createElement('strong');
       strong.textContent = part.slice(2, -2);
@@ -341,7 +352,7 @@ export const renderReferenceArtifact = (target, markdown, options = {}) => {
     currentList = null;
     currentListType = '';
   };
-  String(markdown || '').replace(/^\uFEFF/, '').split(/\r?\n/).forEach((rawLine) => {
+  referenceText(String(markdown || '')).replace(/^\uFEFF/, '').split(/\r?\n/).forEach((rawLine) => {
     const line = rawLine.trim();
     if (!line) {
       closeList();
@@ -479,6 +490,11 @@ const DashboardPilotageNavigation = ({ language = 'FR', onNavigate }) => {
     };
   }, [activeView]);
 
+  const openReader = guide => {
+    const lang = { FR: 'fr', DE: 'de', EN: 'en' }[language] || 'fr';
+    navigate('/?view=intelligence&lecture=mobile&lang=' + lang + (guide ? '&guide=1' : ''));
+  };
+
   const openArtifact = async (artifactType) => {
     setArtifactError('');
     const target = window.open('about:blank', '_blank');
@@ -597,17 +613,21 @@ const DashboardPilotageNavigation = ({ language = 'FR', onNavigate }) => {
             {artifactError && <p role="alert" className="mt-3 text-sm text-rose-300">{artifactError}</p>}
             {intelligenceReady && (
               <div className="intelligence-actions mt-4 grid grid-cols-2 gap-2">
-                <button type="button" onClick={() => openArtifact('html')} className="intelligence-action intelligence-action--success inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-emerald-700 px-3 py-2 text-center text-sm font-semibold text-white hover:bg-emerald-600">
+                <button type="button" onClick={() => openReader(false)} className="intelligence-action intelligence-action--success inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-emerald-700 px-3 py-2 text-center text-sm font-semibold text-white hover:bg-emerald-600">
                   <BookOpenText size={16} aria-hidden="true" />{t.openHtml}
                 </button>
                 <button type="button" onClick={() => openArtifact('pdf')} className="intelligence-action inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-slate-600 bg-slate-700 px-3 py-2 text-center text-sm font-semibold text-slate-100 hover:border-blue-400 hover:bg-slate-600">
                   <FileDown size={16} aria-hidden="true" />{t.openPdf}
                 </button>
-                <button type="button" onClick={() => openArtifact('reference')} className="intelligence-action inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-slate-600 bg-slate-700 px-3 py-2 text-center text-sm font-semibold text-slate-100 hover:border-blue-400 hover:bg-slate-600">
+                <button type="button" onClick={() => openReader(true)} className="intelligence-action inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-slate-600 bg-slate-700 px-3 py-2 text-center text-sm font-semibold text-slate-100 hover:border-blue-400 hover:bg-slate-600">
                   <FileText size={16} aria-hidden="true" />{t.openReference}
                 </button>
                 <button type="button" onClick={() => onNavigate('/ged?tab=knowledge&returnTo=dashboard-daily-intelligence')} className="intelligence-action intelligence-action--primary inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-blue-700 px-3 py-2 text-center text-sm font-semibold text-white hover:bg-blue-600">
                   {t.knowledgeAction}<ArrowRight size={16} aria-hidden="true" />
+                </button>
+                <button type="button" onClick={() => openArtifact('reference')}
+                  className="col-span-2 min-h-11 text-sm text-slate-200 underline underline-offset-4">
+                  {{ FR: 'Version texte en français', DE: 'Textfassung auf Französisch', EN: 'French text version' }[language] || 'Version texte en français'}
                 </button>
               </div>
             )}

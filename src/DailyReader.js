@@ -4,6 +4,7 @@ import { ArrowLeft, RefreshCw } from 'lucide-react';
 import { useLanguage } from './LanguageContext';
 import { useAuth } from './AuthContext';
 import api from './api';
+import { needsGuide, readGuideDelta, supplementGuide, openGuideOnLoad } from './dailyGuide';
 import Login from './Login';
 
 const messages = {
@@ -35,10 +36,27 @@ const verifiedDaily = async signal => {
   const sha = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('');
   if (sha !== data.htmlSha256.toLowerCase()) return { status: 'changed' };
 
+  const original = new TextDecoder().decode(bytes);
+  if (needsGuide(original) && /^[a-f0-9]{64}$/i.test(data.referenceSha256)) {
+    try {
+      const result = await api.getLatestIntelligenceArtifact('reference', { signal });
+      const text = await result.blob.text();
+      if (await hashText(text) === data.referenceSha256.toLowerCase()) {
+        const adapted = supplementGuide(original, readGuideDelta(text, sha));
+        if (adapted !== original) {
+          // The private offline reader also checks the digest of its local copy.
+          return { status: 'ready', date, sha: await hashText(adapted), bytes: new TextEncoder().encode(adapted).buffer };
+        }
+      }
+    } catch (error) {
+      if (signal.aborted) throw error;
+      // The verified edition is still readable if its companion is unavailable.
+    }
+  }
   return { status: 'ready', date, bytes, sha };
 };
 
-export const loadDaily = async (signal, lang) => {
+export const loadDaily = async (signal, lang, openGuide = false) => {
   const issue = await verifiedDaily(signal);
   if (issue.status !== 'ready') return issue;
   const { date, bytes } = issue;
@@ -48,10 +66,10 @@ export const loadDaily = async (signal, lang) => {
     .replace("localStorage.getItem('2sg_lang')", JSON.stringify(lang))
     .replace("localStorage.setItem('2sg_lang',lang)",
       `parent.postMessage({type:'2sg:daily:language',language:lang},${JSON.stringify(window.location.origin)})`);
-  return { status: 'ready', date, html };
+  return { status: 'ready', date, html: openGuide ? openGuideOnLoad(html) : html };
 };
 
-export default function DailyReader({ lang }) {
+export default function DailyReader({ lang, openGuide = false }) {
   const { language } = useLanguage();
   const { user, token } = useAuth();
   const preferred = (lang || language || 'fr').toLowerCase();
@@ -96,7 +114,7 @@ export default function DailyReader({ lang }) {
     const read = async () => {
       try {
         if (demo) throw new Error('Session required');
-        const result = await loadDaily(signal, nextLanguage.current);
+        const result = await loadDaily(signal, nextLanguage.current, openGuide);
         if (!signal.aborted) setIssue({ ...result, account });
       } catch {
         if (!signal.aborted) setIssue({ status: 'error' });
@@ -109,7 +127,7 @@ export default function DailyReader({ lang }) {
       window.removeEventListener('pagehide', hide);
       window.removeEventListener('pageshow', restore);
     };
-  }, [account, demo, generation, initialLocale]);
+  }, [account, demo, generation, initialLocale, openGuide]);
 
   const ready = !demo && issue.status === 'ready' && account === issue.account;
   const loading = issue.status === 'loading';
@@ -125,7 +143,7 @@ export default function DailyReader({ lang }) {
         </button>
       </nav>
       {ready ? <iframe ref={frame} title="2SG Daily Intelligence Dashboard" referrerPolicy="no-referrer"
-        sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads"
+        sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads"
         srcDoc={issue.html} /> :
         <p role={loading ? 'status' : 'alert'}>{t[issue.status] || t.error}</p>}
     </main>
