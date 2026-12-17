@@ -4,6 +4,19 @@ import api from '../api';
 
 const copy = {
   FR: {
+    review: "Paiements à examiner",
+    client: "Client",
+    order: "Acceptation",
+    charge: "Frais",
+    total: "Total brut",
+    fees: "Frais cumulés",
+    net: "Net reçu",
+    balance: "Reste à payer",
+    documents: "Pièces GED vérifiées",
+    held: "Dossier à vérifier. Aucun rapprochement proposé.",
+    noteRead: "Lecture seule. Les montants et les frais sont à comparer aux reçus avant toute décision.",
+    receipt: "Référence du reçu",
+    income: "Recette",
     noTime: 'Heure d’émission non précisée',
     decisions: {
       EMPTY: 'Registre des décisions en lecture seule. Aucune décision enregistrée.',
@@ -18,6 +31,19 @@ const copy = {
     note: 'Le montant affiché est celui de la vente. Le paiement reste à vérifier.'
   },
   DE: {
+    review: "Zahlungen prüfen",
+    client: "Kunde",
+    order: "Annahme",
+    charge: "Gebühr",
+    total: "Bruttobetrag",
+    fees: "Gebühren gesamt",
+    net: "Netto erhalten",
+    balance: "Offen",
+    documents: "Geprüfte GED-Belege",
+    held: "Dossier prüfen. Kein Abgleich vorgeschlagen.",
+    noteRead: "Nur Lesezugriff. Beträge und Gebühren vor einer Entscheidung mit den Belegen vergleichen.",
+    receipt: "Belegreferenz",
+    income: "Einnahme",
     noTime: 'Ausstellungszeit nicht angegeben',
     decisions: {
       EMPTY: 'Entscheidungsregister nur lesbar. Noch keine Entscheidung erfasst.',
@@ -32,6 +58,19 @@ const copy = {
     note: 'Angezeigt wird der Verkaufspreis. Der Zahlungseingang muss noch geprüft werden.'
   },
   EN: {
+    review: "Payments for review",
+    client: "Customer",
+    order: "Acceptance",
+    charge: "Fee",
+    total: "Gross amount",
+    fees: "Total fees",
+    net: "Net received",
+    balance: "Outstanding",
+    documents: "Verified GED documents",
+    held: "File needs review. No match proposed.",
+    noteRead: "Read only. Check amounts and fees against the receipts before deciding.",
+    receipt: "Receipt reference",
+    income: "Income entry",
     noTime: 'Issue time not provided',
     decisions: {
       EMPTY: 'Decision register is read-only. No decisions recorded.',
@@ -47,13 +86,37 @@ const copy = {
   }
 };
 
+function PaymentDetail({ t, d, price, date }) {
+  if (d.status !== 'TO_REVIEW') return <p className="mt-2 text-sm" role="status">{t.held}</p>;
+  return <section className="mt-3 rounded-lg p-3 text-sm" style={{ background: 'var(--m3s-surface-raised)', overflowWrap: 'anywhere' }}>
+    <h3 className="font-semibold">{t.review}</h3>
+    <p>{t.client} · {d.customer}</p>
+    <p>{t.order} · {d.acceptance}</p>
+    <ol>{d.payments.map(p => <li className="mt-2 pt-2 border-t" style={{ borderColor: 'var(--m3s-border)' }} key={p.incomeId}>
+      <div className="flex flex-wrap gap-x-3 justify-between font-semibold">
+        <span>{p.operator}</span><span>{price.format(p.gross)}</span>
+      </div>
+      <div>{date.format(new Date(p.paidOn))} · {t.charge} {price.format(p.fees)}</div>
+      <div>{t.receipt} · <bdi>{p.reference}</bdi></div>
+      <div>{t.income} · <bdi>{p.incomeId}</bdi></div>
+    </li>)}</ol>
+    <dl className="mt-3 pt-2 border-t" style={{ borderColor: 'var(--m3s-border)' }}>
+      {[[t.total,d.gross],[t.fees,d.fees],[t.net,d.net],[t.balance,d.balance],[t.documents,null]].map(([key,value]) =>
+        <div key={key} className="flex flex-wrap justify-between gap-x-2">
+          <dt>{key}</dt><dd className="font-semibold">{value === null ? d.documents : price.format(value)}</dd>
+        </div>)}
+    </dl>
+    <p className="mt-2" style={{ color: 'var(--m3s-text-secondary)' }}>{t.noteRead}</p>
+  </section>;
+}
+
 function SalesList({ user, t }) {
   const [state, setState] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    api.getPaymentSales({ signal }).then(({ rows, decisionRegister }) => {
-      if (!signal.aborted) setState({ user, rows, decisionRegister });
+    api.getPaymentSales({ signal }).then(({ rows, decisionRegister, dossier }) => {
+      if (!signal.aborted) setState({ user, rows, decisionRegister, dossier });
     }).catch(error => {
       if (!signal.aborted) setState({ user, error: error.code === 'CB2_REVIEW_REQUIRED' ? 'conflict' : 'error' });
     });
@@ -67,6 +130,7 @@ function SalesList({ user, t }) {
   const price = new Intl.NumberFormat(t.locale, { style: 'currency', currency: 'XOF', currencyDisplay: 'code' });
   return <>
     <p className="text-sm" style={{ color: 'var(--m3s-text-secondary)' }}>{t.note}</p>
+    {state.dossier && !state.dossier.saleId && <p role="status">{t.held}</p>}
     <ul>
       {state.rows.map(s => <li key={s.id} className="border-t mt-3 pt-3 break-words" style={{ borderColor: 'var(--m3s-border)' }}>
         <div className="flex flex-wrap justify-between gap-x-3 font-semibold">
@@ -76,6 +140,7 @@ function SalesList({ user, t }) {
         <div className="text-sm mt-1">{s.invoice ?
           <>{t.issued} · {s.invoice.reference} · {date.format(new Date(s.invoice.issuedAt))}
             {s.invoice.issuedAt.length === 10 && <span> · {t.noTime}</span>}</> : t.pending}</div>
+        {state.dossier?.saleId === s.id && <PaymentDetail t={t} d={state.dossier} price={price} date={date}/>}
       </li>)}
     </ul>
     {register}

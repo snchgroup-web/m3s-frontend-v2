@@ -309,7 +309,30 @@ export const api = {
     }
       const decisionRegister = ['EMPTY', 'REVIEW_REQUIRED'].includes(data.decisionRegister)
         ? data.decisionRegister : 'UNAVAILABLE';
-      return { rows: data.sales, decisionRegister };
+      const d = data.dossier;
+      if (d === undefined) return { rows: data.sales, decisionRegister };
+      if (!d || d.readOnly !== true || d.canConfirm !== false) throw gedError('GED_UNAVAILABLE');
+      const sale = data.sales.find(s => s.id === d.saleId);
+      const hold = { status: 'CHECK', ...(sale ? { saleId: sale.id } : {}) };
+      if (d.status !== 'TO_REVIEW' || !sale?.invoice || decisionRegister !== 'EMPTY')
+        return { rows: data.sales, decisionRegister, dossier: hold };
+      const payments = d.payments;
+      const distinct = keys => new Set(keys.map(k => k.toUpperCase())).size === keys.length;
+      const day = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) &&
+        Number.isFinite(Date.parse(x)) && new Date(x).toISOString().slice(0, 10) === x;
+      if (d.invoice !== sale.invoice.reference || d.currency !== 'XOF' || !valid(d.customer) ||
+          !valid(d.acceptance) || d.gross !== sale.price || !Number.isSafeInteger(d.fees) ||
+          d.balance !== 0 || d.net !== d.gross - d.fees || !Array.isArray(payments) ||
+          payments.length < 1 || payments.length > 100 || d.documents !== payments.length + 1 ||
+          payments.some(p => !valid(p?.incomeId) || !valid(p.reference) || !day(p.paidOn) ||
+            typeof p.operator !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,35}$/.test(p.operator) ||
+            !Number.isSafeInteger(p.gross) || p.gross < 1 ||
+            !Number.isSafeInteger(p.fees) || p.fees < 0 || p.fees >= p.gross) ||
+          !distinct(payments.map(p => p.incomeId)) || !distinct(payments.map(p => p.operator + '/' + p.reference)) ||
+          payments.reduce((sum, p) => sum + p.gross, 0) !== d.gross ||
+          payments.reduce((sum, p) => sum + p.fees, 0) !== d.fees)
+        return { rows: data.sales, decisionRegister, dossier: hold };
+      return { rows: data.sales, decisionRegister, dossier: d };
   },
   getPaymentReviews: async ({ signal } = {}) => {
     const res = await apiFetch(`${API_BASE_URL}/ged/private/payment-reviews`, { signal, cache: 'no-store' });

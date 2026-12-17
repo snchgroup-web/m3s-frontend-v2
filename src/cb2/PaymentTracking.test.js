@@ -95,3 +95,23 @@ test('reject ambiguous, partial or writable responses', async () => {
     await expect(api.getPaymentSales()).rejects.toThrow();
   }
 });
+
+test('split payments show the shared invoice once, without a confirmation control', async () => {
+  const dossier = { saleId:sale.id, invoice:sale.invoice.reference, customer:'C-EXAMPLE', acceptance:'A-EXAMPLE',
+    readOnly:true, canConfirm:false, status:'TO_REVIEW', gross:700, net:696, currency:'XOF', fees:4, balance:0, documents:3,
+    payments:[{incomeId:'R-A', operator:'One', reference:'P-1', paidOn:'2026-12-17', gross:400, fees:4},
+      {incomeId:'R-B', operator:'Two', reference:'P-2', paidOn:'2026-12-17', gross:300, fees:0}] };
+  global.fetch=jest.fn().mockResolvedValueOnce(response([]))
+    .mockResolvedValueOnce(saleResponse([sale], { decisionRegister:'EMPTY', dossier }));
+  render(<PaymentTracking/>);
+  fireEvent.click(screen.getByRole('button', {name:/Ventes et factures/}));
+  expect(await screen.findByText('Paiements à examiner')).toBeTruthy();
+  expect(screen.getAllByText(/F-EXAMPLE/)).toHaveLength(1);
+  expect(screen.getByText('P-2')).toBeTruthy();
+  expect(screen.queryByRole('button',{name:/confirmer/i})).toBeNull();
+  for (const data of [{ ...dossier, fees:undefined }, { ...dossier, payments:[dossier.payments[0],dossier.payments[0]] },
+    { ...dossier, invoice:'another' }, { ...dossier, documents:4 }]) {
+    global.fetch.mockResolvedValueOnce(saleResponse([sale], { decisionRegister:'EMPTY', dossier:data }));
+    expect((await api.getPaymentSales()).dossier).toEqual({saleId:sale.id,status:'CHECK'});
+  }
+});
