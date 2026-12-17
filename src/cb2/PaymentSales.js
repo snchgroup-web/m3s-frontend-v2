@@ -4,6 +4,7 @@ import api from '../api';
 
 const copy = {
   FR: {
+    noTime: 'Heure d’émission non précisée',
     locale: 'fr-CH', title: 'Ventes et factures', loading: 'Lecture des registres…',
     empty: 'Aucune vente acceptée pour le moment.',
     error: 'Registres indisponibles. Fermez puis rouvrez cette rubrique pour réessayer.',
@@ -12,6 +13,7 @@ const copy = {
     note: 'Le montant affiché est celui de la vente. Le paiement reste à vérifier.'
   },
   DE: {
+    noTime: 'Ausstellungszeit nicht angegeben',
     locale: 'de-CH', title: 'Verkäufe und Rechnungen', loading: 'Register werden geladen…',
     empty: 'Noch keine bestätigten Verkäufe.',
     error: 'Register nicht verfügbar. Schliessen Sie diesen Bereich und öffnen Sie ihn erneut.',
@@ -20,6 +22,7 @@ const copy = {
     note: 'Angezeigt wird der Verkaufspreis. Der Zahlungseingang muss noch geprüft werden.'
   },
   EN: {
+    noTime: 'Issue time not provided',
     locale: 'en-GB', title: 'Sales and invoices', loading: 'Loading records…',
     empty: 'No accepted sales yet.',
     error: 'Records unavailable. Close and reopen this section to retry.',
@@ -55,7 +58,8 @@ function SalesList({ user, t }) {
         </div>
         <div className="text-sm mt-1">{t.accepted} · {date.format(new Date(s.acceptedAt))}</div>
         <div className="text-sm mt-1">{s.invoice ?
-          <>{t.issued} · {s.invoice.reference} · {date.format(new Date(s.invoice.issuedAt))}</> : t.pending}</div>
+          <>{t.issued} · {s.invoice.reference} · {date.format(new Date(s.invoice.issuedAt))}
+            {s.invoice.issuedAt.length === 10 && <span> · {t.noTime}</span>}</> : t.pending}</div>
       </li>)}
     </ul>
   </>;

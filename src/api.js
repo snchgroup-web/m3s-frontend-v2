@@ -300,8 +300,11 @@ export const api = {
       sales.add(entry.id);
       const bill = entry.invoice;
       if (bill === null) continue;
-      if (!valid(bill?.reference) || invoices.has(bill.reference) || !instant(bill.issuedAt) ||
-          bill.issuedAt < entry.acceptedAt) throw gedError('GED_UNAVAILABLE');
+      const issued = bill?.issuedAt;
+      const dateOnly = typeof issued === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(issued) &&
+        Number.isFinite(Date.parse(issued)) && new Date(issued).toISOString().slice(0, 10) === issued;
+      if (!valid(bill?.reference) || invoices.has(bill.reference) || (!instant(issued) && !dateOnly) ||
+          issued < (dateOnly ? entry.acceptedAt.slice(0, 10) : entry.acceptedAt)) throw gedError('GED_UNAVAILABLE');
       invoices.add(bill.reference);
     }
     return data.sales;
