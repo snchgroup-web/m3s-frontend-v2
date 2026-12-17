@@ -307,7 +307,9 @@ export const api = {
           issued < (dateOnly ? entry.acceptedAt.slice(0, 10) : entry.acceptedAt)) throw gedError('GED_UNAVAILABLE');
       invoices.add(bill.reference);
     }
-    return data.sales;
+      const decisionRegister = ['EMPTY', 'REVIEW_REQUIRED'].includes(data.decisionRegister)
+        ? data.decisionRegister : 'UNAVAILABLE';
+      return { rows: data.sales, decisionRegister };
   },
   getPaymentReviews: async ({ signal } = {}) => {
     const res = await apiFetch(`${API_BASE_URL}/ged/private/payment-reviews`, { signal, cache: 'no-store' });

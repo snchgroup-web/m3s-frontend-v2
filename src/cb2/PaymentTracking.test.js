@@ -73,6 +73,20 @@ test('a conflict never appears as an empty sales register and leaves expenses ac
   expect(screen.queryByText(/Aucune vente acceptée/)).toBeNull();
 });
 
+test.each([
+  ['EMPTY', 'Aucune décision enregistrée'],
+  ['REVIEW_REQUIRED', 'Une vérification est nécessaire'],
+  [undefined, 'Registre des décisions indisponible'],
+  ['unexpected', 'Registre des décisions indisponible']
+])('decision state %s never implies payment or enables confirmation', async (decisionRegister, label) => {
+  global.fetch = jest.fn().mockResolvedValueOnce(response([]))
+    .mockResolvedValueOnce(saleResponse([], { decisionRegister }));
+  render(<PaymentTracking/>);
+  fireEvent.click(await screen.findByRole('button', { name: /Ventes et factures/ }));
+  expect(await screen.findByText(new RegExp(label))).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /Confirmer|Valider/ })).toBeNull();
+});
+
 test('reject ambiguous, partial or writable responses', async () => {
   for (const payload of [saleResponse([sale, sale]), saleResponse([sale, {...sale,id:'V-OTHER'}]),
     saleResponse([{ ...sale, price:null }]), saleResponse([sale], {canConfirm:true}),

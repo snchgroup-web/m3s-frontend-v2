@@ -5,6 +5,11 @@ import api from '../api';
 const copy = {
   FR: {
     noTime: 'Heure d’émission non précisée',
+    decisions: {
+      EMPTY: 'Registre des décisions en lecture seule. Aucune décision enregistrée.',
+      REVIEW_REQUIRED: 'Registre des décisions en lecture seule. Une vérification est nécessaire.',
+      UNAVAILABLE: 'Registre des décisions indisponible. Les ventes restent consultables.'
+    },
     locale: 'fr-CH', title: 'Ventes et factures', loading: 'Lecture des registres…',
     empty: 'Aucune vente acceptée pour le moment.',
     error: 'Registres indisponibles. Fermez puis rouvrez cette rubrique pour réessayer.',
@@ -14,6 +19,11 @@ const copy = {
   },
   DE: {
     noTime: 'Ausstellungszeit nicht angegeben',
+    decisions: {
+      EMPTY: 'Entscheidungsregister nur lesbar. Noch keine Entscheidung erfasst.',
+      REVIEW_REQUIRED: 'Entscheidungsregister nur lesbar. Eine Prüfung ist erforderlich.',
+      UNAVAILABLE: 'Entscheidungsregister nicht verfügbar. Die Verkäufe bleiben einsehbar.'
+    },
     locale: 'de-CH', title: 'Verkäufe und Rechnungen', loading: 'Register werden geladen…',
     empty: 'Noch keine bestätigten Verkäufe.',
     error: 'Register nicht verfügbar. Schliessen Sie diesen Bereich und öffnen Sie ihn erneut.',
@@ -23,6 +33,11 @@ const copy = {
   },
   EN: {
     noTime: 'Issue time not provided',
+    decisions: {
+      EMPTY: 'Decision register is read-only. No decisions recorded.',
+      REVIEW_REQUIRED: 'Decision register is read-only. A review is needed.',
+      UNAVAILABLE: 'Decision register unavailable. Sales can still be viewed.'
+    },
     locale: 'en-GB', title: 'Sales and invoices', loading: 'Loading records…',
     empty: 'No accepted sales yet.',
     error: 'Records unavailable. Close and reopen this section to retry.',
@@ -37,8 +52,8 @@ function SalesList({ user, t }) {
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    api.getPaymentSales({ signal }).then(rows => {
-      if (!signal.aborted) setState({ user, rows });
+    api.getPaymentSales({ signal }).then(({ rows, decisionRegister }) => {
+      if (!signal.aborted) setState({ user, rows, decisionRegister });
     }).catch(error => {
       if (!signal.aborted) setState({ user, error: error.code === 'CB2_REVIEW_REQUIRED' ? 'conflict' : 'error' });
     });
@@ -46,7 +61,8 @@ function SalesList({ user, t }) {
   }, [user]);
   if (!state || state.user !== user) return <p role="status">{t.loading}</p>;
   if (state.error) return <p role="alert">{t[state.error]}</p>;
-  if (!state.rows.length) return <p role="status">{t.empty}</p>;
+  const register = <p role="status" className="mt-2 text-sm">{t.decisions[state.decisionRegister]}</p>;
+  if (!state.rows.length) return <><p role="status">{t.empty}</p>{register}</>;
   const date = new Intl.DateTimeFormat(t.locale, { dateStyle: 'medium', timeZone: 'Africa/Dakar' });
   const price = new Intl.NumberFormat(t.locale, { style: 'currency', currency: 'XOF', currencyDisplay: 'code' });
   return <>
@@ -62,6 +78,7 @@ function SalesList({ user, t }) {
             {s.invoice.issuedAt.length === 10 && <span> · {t.noTime}</span>}</> : t.pending}</div>
       </li>)}
     </ul>
+    {register}
   </>;
 }
 
