@@ -3,6 +3,7 @@ import { ChevronRight, LogOut, Search } from 'lucide-react';
 import { useLanguage } from '../LanguageContext';
 import { useAuth } from '../AuthContext';
 import ExpenseProofs from '../ExpenseProofs';
+import PaymentSales from './PaymentSales';
 import api from '../api';
 
 const labels = {
@@ -46,6 +47,7 @@ export default function PaymentTracking() {
         </button>
       </div>
       <h1 className="text-2xl font-bold tracking-tight">{t.title}</h1>
+      {user && <div className="mt-4"><PaymentSales user={user} language={language}/></div>}
       <p className="mt-2 mb-5" style={{ color: 'var(--m3s-text-secondary)' }}>{t.intro}</p>
       {!current ? <p role="status">{t.loading}</p> : current.error ? <p role="alert">{t.error}</p> :
         <section className="m3s-panel p-4">

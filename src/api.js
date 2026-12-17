@@ -282,6 +282,30 @@ export const api = {
     if (!res.ok) throw await createApiError(res, 'INSTITUTIONAL_UNAVAILABLE');
     return readInstitutionalDownload(res, file);
   },
+  getPaymentSales: async ({ signal } = {}) => {
+    const res = await apiFetch(`${API_BASE_URL}/ged/private/payment-reviews/sales`, { signal, cache: 'no-store' });
+    if (!res.ok) throw await createApiError(res, 'GED_UNAVAILABLE');
+    const data = await res.json();
+    const valid = id => typeof id === 'string' && /^[a-z0-9][a-z0-9._:-]{0,127}$/i.test(id);
+    const instant = value => typeof value === 'string' && Number.isFinite(Date.parse(value)) &&
+      new Date(value).toISOString() === value;
+    if (data?.success !== true || data.readOnly !== true || data.canConfirm !== false ||
+        !Array.isArray(data.sales) || data.sales.length > 100) throw gedError('GED_UNAVAILABLE');
+    const sales = new Set();
+    const invoices = new Set();
+    for (const entry of data.sales) {
+      if (!valid(entry?.id) || sales.has(entry.id) || !instant(entry.acceptedAt) ||
+          entry.currency !== 'XOF' || !Number.isSafeInteger(entry.price) || entry.price <= 0)
+        throw gedError('GED_UNAVAILABLE');
+      sales.add(entry.id);
+      const bill = entry.invoice;
+      if (bill === null) continue;
+      if (!valid(bill?.reference) || invoices.has(bill.reference) || !instant(bill.issuedAt) ||
+          bill.issuedAt < entry.acceptedAt) throw gedError('GED_UNAVAILABLE');
+      invoices.add(bill.reference);
+    }
+    return data.sales;
+  },
   getPaymentReviews: async ({ signal } = {}) => {
     const res = await apiFetch(`${API_BASE_URL}/ged/private/payment-reviews`, { signal, cache: 'no-store' });
     if (!res.ok) throw await createApiError(res, 'GED_UNAVAILABLE');
