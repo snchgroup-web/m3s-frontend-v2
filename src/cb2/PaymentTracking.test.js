@@ -35,3 +35,49 @@ test('reject duplicate or missing references and a missing read-only guarantee',
     .mockResolvedValueOnce(response([{}])).mockResolvedValueOnce(response([row], false));
   for (let i = 0; i < 3; i++) await expect(api.getPaymentReviews()).rejects.toThrow();
 });
+
+const sale = { id: 'V-EXAMPLE', acceptedAt: '2026-12-17T12:00:00.000Z', price: 700,
+  currency: 'XOF', invoice: { reference: 'F-EXAMPLE', issuedAt: '2026-12-17T13:00:00.000Z' } };
+const saleResponse = (sales, extra = {}) => ({ ok: true,
+  json: async () => ({ success: true, readOnly: true, canConfirm: false, sales, ...extra }) });
+
+test('open and close read-only sales, refresh on reopen and clear on identity change', async () => {
+  global.fetch = jest.fn().mockResolvedValueOnce(response([])).mockResolvedValueOnce(saleResponse([]))
+    .mockResolvedValueOnce(saleResponse([sale, { ...sale, id: 'V-OPEN', invoice: null }]))
+    .mockResolvedValueOnce(response([]));
+  const { rerender } = render(<PaymentTracking/>);
+  const button = screen.getByRole('button', {name: /Ventes et factures/});
+  fireEvent.click(button);
+  expect(await screen.findByText(/Aucune vente acceptée/)).toBeTruthy();
+  expect(fetch.mock.calls[1][0]).toMatch(/payment-reviews\/sales$/);
+  expect(fetch.mock.calls[1][1].cache).toBe('no-store');
+  fireEvent.click(button);
+  fireEvent.click(button);
+  expect(await screen.findByText(/F-EXAMPLE/)).toBeTruthy();
+  expect(screen.getByText(/Facture en attente/)).toBeTruthy();
+  expect(screen.getAllByText(/700/)).toHaveLength(2);
+  mockAuth.user = { id: 'different' };
+  rerender(<PaymentTracking/>);
+  expect(screen.queryByText(/F-EXAMPLE/)).toBeNull();
+  expect(await screen.findByText(/Aucune dépense/)).toBeTruthy();
+});
+
+test('a conflict never appears as an empty sales register and leaves expenses accessible', async () => {
+  global.fetch = jest.fn().mockResolvedValueOnce(response([row])).mockResolvedValueOnce({
+    ok:false,status:409,json:async()=>({ code:'CB2_REVIEW_REQUIRED' })
+  });
+  render(<PaymentTracking/>);
+  fireEvent.click(screen.getByRole('button', {name: /Ventes et factures/}));
+  expect((await screen.findByRole('alert')).textContent).toMatch(/Références à vérifier/);
+  expect(screen.getByText('SIM-1')).toBeTruthy();
+  expect(screen.queryByText(/Aucune vente acceptée/)).toBeNull();
+});
+
+test('reject ambiguous, partial or writable responses', async () => {
+  for (const payload of [saleResponse([sale, sale]), saleResponse([sale, {...sale,id:'V-OTHER'}]),
+    saleResponse([{ ...sale, price:null }]), saleResponse([sale], {canConfirm:true}),
+    saleResponse([sale], {readOnly:false}), saleResponse([{ ...sale, invoice:{} }])]) {
+    global.fetch = jest.fn().mockResolvedValueOnce(payload);
+    await expect(api.getPaymentSales()).rejects.toThrow();
+  }
+});
