@@ -1,9 +1,6 @@
 import React from 'react';
-import { AlertTriangle, ArrowRight, Landmark, Scale, ShieldAlert, Waves } from 'lucide-react';
-import {
-  ADMINISTRATION_PORTFOLIO_AS_OF,
-  getAdministrationPortfolioRecords
-} from './AdministrationPortfolioOverview';
+import { AlertTriangle, ArrowRight, Scale, ShieldAlert } from 'lucide-react';
+import { formatCheckpoint, usePortfolioIncidents } from './usePortfolioIncidents';
 
 const COPY = {
   FR: {
@@ -11,7 +8,7 @@ const COPY = {
     title: 'Incidents & Risques',
     body: 'Cette vue relie les événements observés, les risques traités et les actions résiduelles aux dossiers qui les gouvernent. Elle ne remplace ni les registres métier ni les pièces conservées dans la GED.',
     scopeNotice: 'Cas de référence affichés · aucun total global publié',
-    asOf: 'Dernier point consolidé',
+    asOf: 'Dernier contrôle LR1',
     classification: 'Qualification',
     status: 'Dernier état documenté',
     next: 'Action résiduelle ou prochaine étape',
@@ -27,6 +24,7 @@ const COPY = {
     classifications: {
       windows: 'Risque traité · travaux correctifs',
       water: 'Incident observé · continuité de service',
+      wall: 'Incident · bâti',
       legal: 'Contentieux juridique · dossier protégé'
     },
     ruleTitle: 'Règle avant indicateur',
@@ -38,7 +36,7 @@ const COPY = {
     title: 'Incidents & Risks',
     body: 'This view links observed events, treated risks and residual actions to their governed files. It replaces neither business registers nor evidence retained in the DMS.',
     scopeNotice: 'Reference cases shown · no global total published',
-    asOf: 'Latest consolidated checkpoint',
+    asOf: 'Last LR1 check',
     classification: 'Classification',
     status: 'Latest documented state',
     next: 'Residual action or next step',
@@ -53,7 +51,8 @@ const COPY = {
     protectedSource: 'Administration · Compliance · authorised source required',
     classifications: {
       windows: 'Treated risk · corrective work',
-      water: 'Observed incident · service continuity',
+      water: 'Reported incident · service continuity',
+      wall: 'Incident · building',
       legal: 'Legal dispute · protected file'
     },
     ruleTitle: 'Rule before indicator',
@@ -65,7 +64,7 @@ const COPY = {
     title: 'Vorfälle & Risiken',
     body: 'Diese Ansicht verbindet beobachtete Ereignisse, behandelte Risiken und Restmaßnahmen mit den gesteuerten Akten. Sie ersetzt weder Fachregister noch die in der GED aufbewahrten Nachweise.',
     scopeNotice: 'Referenzfälle angezeigt · keine globale Summe veröffentlicht',
-    asOf: 'Letzter konsolidierter Stand',
+    asOf: 'Letzte LR1-Prüfung',
     classification: 'Einordnung',
     status: 'Letzter dokumentierter Stand',
     next: 'Restmaßnahme oder nächster Schritt',
@@ -81,6 +80,7 @@ const COPY = {
     classifications: {
       windows: 'Behandeltes Risiko · Korrekturarbeiten',
       water: 'Beobachteter Vorfall · Betriebskontinuität',
+      wall: 'Vorfall · Bauwerk',
       legal: 'Rechtsstreit · geschützte Akte'
     },
     ruleTitle: 'Regel vor Kennzahl',
@@ -89,21 +89,12 @@ const COPY = {
   }
 };
 
-const CASES = [
-  { id: 'windows', icon: Landmark, tone: 'border-blue-800 bg-blue-950/20 text-blue-300' },
-  { id: 'water', icon: Waves, tone: 'border-cyan-800 bg-cyan-950/20 text-cyan-300' },
-  { id: 'legal', icon: Scale, tone: 'border-amber-800 bg-amber-950/20 text-amber-300', restricted: true }
-];
-
-const formatDate = (value, language) => new Intl.DateTimeFormat(
-  language === 'DE' ? 'de-CH' : language === 'EN' ? 'en-GB' : 'fr-CH',
-  { day: '2-digit', month: '2-digit', year: 'numeric' }
-).format(new Date(`${value}T12:00:00`));
+const LEGAL = { id: 'legal', icon: Scale, tone: 'border-amber-800 bg-amber-950/20 text-amber-300', restricted: true };
 
 const DashboardIncidentRiskOverview = ({ language = 'FR', onNavigate }) => {
   const t = COPY[language] || COPY.FR;
-  const records = getAdministrationPortfolioRecords(language);
-  const recordById = Object.fromEntries(records.map(record => [record.id, record]));
+  const { records, notice } = usePortfolioIncidents(language);
+  const latest = records.map(item => item.checkedOn).sort().pop();
 
   return (
     <div className="mt-5">
@@ -115,18 +106,19 @@ const DashboardIncidentRiskOverview = ({ language = 'FR', onNavigate }) => {
         </div>
         <div className="shrink-0 text-left lg:text-right">
           <p className="text-xs font-semibold text-amber-300">{t.scopeNotice}</p>
-          <p className="mt-1 text-xs text-slate-500">{t.asOf} · {formatDate(ADMINISTRATION_PORTFOLIO_AS_OF, language)}</p>
+          {latest && <p className="mt-1 text-xs text-slate-400">{t.asOf} · {formatCheckpoint(latest, language)}</p>}
         </div>
       </header>
 
-      <div className="mt-4 grid grid-cols-1 gap-3 xl:grid-cols-3">
-        {CASES.map(({ id, icon: Icon, tone, restricted }) => {
-          const record = recordById[id];
+      {notice && <p role="status" className="mt-3 text-sm text-slate-300">{notice}</p>}
+      <div className={`mt-4 grid grid-cols-1 gap-3 ${records.length === 3 ? 'md:grid-cols-2 xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
+        {[...records, LEGAL].map(record => {
+          const { id, icon: Icon, tone, restricted } = record;
           const title = restricted ? (language === 'DE' ? 'Rechtsakte Villa LR1' : language === 'EN' ? 'Villa LR1 legal file' : 'Dossier juridique Villa LR1') : record.title;
           const body = restricted ? t.protectedBody : record.summary;
           const status = restricted ? t.protectedStatus : record.status;
           const next = restricted ? t.protectedNext : record.next;
-          const source = restricted ? t.protectedSource : record.source;
+          const source = restricted ? t.protectedSource : `${record.source} · ${formatCheckpoint(record.checkedOn, language)}`;
           const destination = restricted
             ? '/administration?tab=compliance&returnTo=dashboard&dashboardView=incidents#compliance-register'
             : '/administration?tab=overview&returnTo=dashboard&dashboardView=incidents#administration-portfolio';
@@ -135,7 +127,7 @@ const DashboardIncidentRiskOverview = ({ language = 'FR', onNavigate }) => {
             <article key={id} className="flex min-h-[29rem] flex-col rounded-md border border-slate-700 bg-slate-900/35 p-4">
               <div className="flex items-start justify-between gap-3">
                 <span className={`inline-flex h-10 w-10 items-center justify-center rounded-md border ${tone}`}><Icon size={20} aria-hidden="true" /></span>
-                {restricted && <span className="inline-flex items-center gap-1 rounded-full border border-amber-800 bg-amber-950/30 px-2.5 py-1 text-xs font-semibold text-amber-200"><ShieldAlert size={14} aria-hidden="true" />{t.restricted}</span>}
+                {(restricted || record.confidentiality === 'restricted') && <span className="inline-flex items-center gap-1 rounded-full border border-amber-800 bg-amber-950/30 px-2.5 py-1 text-xs font-semibold text-amber-200"><ShieldAlert size={14} aria-hidden="true" />{t.restricted}</span>}
               </div>
               <p className="mt-4 text-xs font-semibold uppercase text-blue-300">{t.classification}</p>
               <p className="mt-1 text-sm font-semibold text-slate-200">{t.classifications[id]}</p>
