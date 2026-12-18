@@ -516,6 +516,11 @@ export const api = {
     if (!res.ok) throw await createApiError(res, 'MANAGEMENT_PORTFOLIO_SOURCE_UNAVAILABLE');
     return res.json();
   },
+  getPortfolioIncidents: async ({ signal } = {}) => {
+    const res = await apiFetch(`${API_BASE_URL}/management/portfolio/incidents`, { signal, cache: 'no-store' });
+    if (!res.ok) throw await createApiError(res, 'INCIDENTS_UNAVAILABLE');
+    return res.json();
+  },
   getProductionServiceFollowup: async ({ signal } = {}) => {
     const res = await apiFetch(`${API_BASE_URL}/production/service-followup`, { signal, cache: 'no-store' });
     if (!res.ok) throw await createApiError(res, 'SERVICE_FOLLOWUP_SOURCE_UNAVAILABLE');
