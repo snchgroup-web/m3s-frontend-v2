@@ -31,6 +31,7 @@ test('loads and releases the protected compass artifact with the active language
   expect(screen.getByRole('heading', { name: /Boussole globale 2SG \/ M3S/i })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /Revenir au tableau de bord/i })).toBeInTheDocument();
   const documentFrame = await screen.findByTitle(/Boussole globale 2SG \/ M3S/i);
+  expect(screen.getByText('Référentiel pédagogique · V3.4 · 03.10.2026')).toBeInTheDocument();
   expect(documentFrame.getAttribute('sandbox')).not.toContain('allow-same-origin');
   expect(documentFrame).toHaveAttribute('src', 'blob:m3s-boussole#fr/overview');
   expect(documentFrame).not.toHaveAttribute('srcdoc');
@@ -67,4 +68,22 @@ test('offers a retry when the protected artifact cannot be loaded', async () => 
   fireEvent.click(await screen.findByRole('button', { name: /Réessayer/i }));
   await waitFor(() => expect(api.getBoussoleArtifact).toHaveBeenCalledTimes(2));
   expect(await screen.findByTitle(/Boussole globale 2SG \/ M3S/i)).toBeInTheDocument();
+});
+
+test.each([
+  ['FR', 'Référentiel pédagogique', 'applications'],
+  ['DE', 'Pädagogische Referenz', 'applications'],
+  ['EN', 'Learning reference', 'applications'],
+  ['FR', 'Référentiel pédagogique', 'evolution']
+])('displays the protected release and opens %s in the active language for %s / %s', async (language, label, section) => {
+  localStorage.setItem('language', language);
+  require('react-router-dom').useLocation.mockReturnValue({ hash: '#fr/' + section });
+  api.getBoussoleArtifact.mockResolvedValueOnce({
+    slice: () => ({ text: async () => '<meta name="m3s-boussole" content="3.5|2026-12-21">' })
+  });
+  render(<LanguageProvider><Boussole /></LanguageProvider>);
+  expect(await screen.findByText(label + ' · V3.5 · 21.12.2026')).toBeInTheDocument();
+  const frame = screen.getByTitle(/Boussole globale|Globaler Kompass|Global Compass/);
+  expect(frame).toHaveAttribute('src', 'blob:m3s-boussole#' + language.toLowerCase() + '/' + section);
+  expect(frame).toHaveAttribute('sandbox', 'allow-scripts allow-forms allow-modals allow-popups allow-downloads');
 });
