@@ -107,7 +107,9 @@ test('loads active owners from the secured member directory', async () => {
   render(<ExternalMissionRegister language="FR" enabled draft={{ title: 'Mission annuaire', service: 'work', sensitivity: 'internal' }} />);
   fireEvent.click(screen.getByRole('button', { name: 'Ajouter la mission préparée' }));
 
-  expect(await screen.findByRole('option', { name: /Gnilane Diouf — Cheffe de projets/i })).toBeInTheDocument();
+  const option = await screen.findByRole('option', { name: /— Directrice des Projets/i });
+  expect(option.value).not.toBe('');
+  expect(option).toHaveTextContent(option.value + ' — Directrice des Projets');
   expect(api.getMembersDirectory).toHaveBeenCalledWith(100, 0);
 });
 

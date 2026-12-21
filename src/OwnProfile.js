@@ -1,3 +1,4 @@
+import { directoryTeam, translateDirectoryPosition } from './directoryLabels';
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, RefreshCw, UserRound, CheckCircle2, Wallet, FolderOpen, Clock3, ListChecks } from 'lucide-react';
@@ -27,14 +28,14 @@ const messages = {
     position: 'Fonction', source: 'Source', approved: 'Validation documentaire',
     notLinked: 'Le profil institutionnel de ce compte n’est pas encore raccordé.',
     unavailable: 'Le profil est momentanément indisponible.', denied: 'Ce compte ne dispose pas de cette liaison.',
-    founder: 'Fondateur', associate: 'Associé', missing: 'Non renseigné' },
+    founder: 'Membre fondateur', associate: 'Membre associé', missing: 'Non renseigné' },
   EN: { title: 'My account', back: 'Back to dashboard', refresh: 'Refresh', loading: 'Loading profile…',
     linked: 'Profile linked', access: 'M3S sign-in', email: 'Professional email', role: 'Sign-in role',
     profile: 'Institutional profile', name: 'Name', id: 'Profile reference', team: 'Team', type: 'Membership type',
     position: 'Position', source: 'Source', approved: 'Documentary approval',
     notLinked: 'The institutional profile for this account has not been linked yet.',
     unavailable: 'The profile is temporarily unavailable.', denied: 'This account does not have this profile link.',
-    founder: 'Founder', associate: 'Associate', missing: 'Not provided' },
+    founder: 'Founding member', associate: 'Associate member', missing: 'Not provided' },
   DE: { title: 'Mein Konto', back: 'Zurück zum Dashboard', refresh: 'Aktualisieren', loading: 'Profil wird geladen…',
     linked: 'Profil verknüpft', access: 'M3S-Anmeldung', email: 'Geschäftliche E-Mail-Adresse', role: 'Anmelderolle',
     profile: 'Institutionelles Profil', name: 'Name', id: 'Profilreferenz', team: 'Team', type: 'Mitgliedstyp',
@@ -102,7 +103,7 @@ function AccountProfile({ embedded }) {
   const data = state.data;
   // Compact display only; the approved institutional source stays unchanged.
   const position = data?.profile.position;
-  const positionLabel = position === 'Manager et coordinateur général de 2SG - architecte fonctionnel M3S' ? 'Manager' : position;
+  const positionLabel = translateDirectoryPosition(position, language);
   return <article id="own-account-top" className="own-profile">
     <div className="own-profile-actions">
       <button className="m3s-secondary-button" onClick={() => navigate(productionReturn || '/')}><ArrowLeft size={17} aria-hidden="true"/>{backLabel}</button>
@@ -134,7 +135,7 @@ function AccountProfile({ embedded }) {
       </dl></section>
       <section aria-labelledby="own-profile-person"><h3 id="own-profile-person">{t.profile}</h3><dl>
         {field(t.name, data.profile.displayName)}{field(t.id, data.profile.personId)}
-        {field(t.team, data.profile.team)}{field(t.type, data.profile.memberType === 'Fondateur' ? t.founder : data.profile.memberType === 'Associe' ? t.associate : data.profile.memberType)}
+        {field(t.team, directoryTeam(data.profile.team, language))}{field(t.type, data.profile.memberType === 'Fondateur' ? t.founder : data.profile.memberType === 'Associe' ? t.associate : data.profile.memberType)}
         {field(t.position, positionLabel === 'Manager' ? <span translate="no">Manager</span> : positionLabel)}
       </dl><OwnFunctionGuide profile={data.profile} source={data.source} language={language}/></section>
       {!embedded && <nav className="own-profile-links" aria-label={t.title}>

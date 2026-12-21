@@ -86,16 +86,17 @@ test('filters accented associate member types from the backend contract', async 
 
 test('translates every validated directory position in English and German', () => {
   const expected = [
-    ['Manager et coordinateur général de 2SG - architecte fonctionnel M3S', '2SG Manager and General Coordinator - M3S Functional Architect', 'Manager und Gesamtkoordinator von 2SG - Funktionaler Architekt von M3S'],
-    ['Administratrice financière et référente sociale', 'Finance Administrator and Social Affairs Lead', 'Finanzadministratorin und Ansprechpartnerin für soziale Belange'],
-    ['Cheffe de projets', 'Project Manager', 'Projektleiterin'],
-    ['Cheffe Organisation & RH', 'Head of Organization & HR', 'Leiterin Organisation & Personalwesen'],
-    ['Responsable Administration & Marketing - référent local 2SG au Sénégal', 'Head of Administration & Marketing - 2SG local representative in Senegal', 'Leiter Administration & Marketing - lokaler 2SG-Ansprechpartner im Senegal'],
-    ['Chef Opérations', 'Head of Operations', 'Leiter Operations']
+    ['Manager et coordinateur général de 2SG - architecte fonctionnel M3S', 'Manager', 'Manager', 'Manager'],
+    ['Administratrice financière et référente sociale', 'Directrice des Finances et de l’Action Sociale', 'Director of Finance and Social Affairs', 'Direktorin für Finanzen und Soziales'],
+    ['Cheffe de projets', 'Directrice des Projets', 'Director of Projects', 'Projektdirektorin'],
+    ['Cheffe Organisation & RH', 'Directrice de l’Organisation et des Ressources Humaines', 'Director of Organisation and Human Resources', 'Direktorin für Organisation und Personal'],
+    ['Responsable Administration & Marketing - référent local 2SG au Sénégal', 'Directeur de l’Administration et du Marketing', 'Director of Administration and Marketing', 'Direktor für Verwaltung und Marketing'],
+    ['Chef Opérations', 'Directeur des Opérations', 'Director of Operations', 'Direktor für den operativen Betrieb']
   ];
 
-  expected.forEach(([source, english, german]) => {
-    expect(translateDirectoryPosition(source, 'FR')).toBe(source);
+  expected.forEach(([source, french, english, german]) => {
+    expect(translateDirectoryPosition(source, 'FR')).toBe(french);
+    expect(translateDirectoryPosition(french, 'DE')).toBe(german);
     expect(translateDirectoryPosition(source, 'EN')).toBe(english);
     expect(translateDirectoryPosition(source, 'DE')).toBe(german);
   });
@@ -107,8 +108,8 @@ test('shows and searches a translated position in English', async () => {
   api.getMembersDirectory.mockResolvedValue(response);
   renderDirectory();
 
-  expect(await screen.findByText('Head of Operations')).toBeInTheDocument();
-  fireEvent.change(screen.getByPlaceholderText(/Search by name/i), { target: { value: 'Head of Operations' } });
+  expect(await screen.findByText('Director of Operations')).toBeInTheDocument();
+  fireEvent.change(screen.getByPlaceholderText(/Search by name/i), { target: { value: 'Director of Operations' } });
   expect(screen.queryByText('Cheikh Ndiaye')).not.toBeInTheDocument();
   expect(screen.getByText('Ibrahima Ndiaye')).toBeInTheDocument();
 });
@@ -179,4 +180,20 @@ test('keeps the arrival section focusable while loading and on forbidden access'
   expect(document.getElementById('members-directory-register')).toBe(target);
   expect(target).toHaveFocus();
   expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+});
+
+test('finds a title, a full reference and a team without changing the source data', async () => {
+  api.getMembersDirectory.mockResolvedValue(response);
+  renderDirectory();
+  await screen.findByText('Directeur des Opérations');
+  const search = screen.getByPlaceholderText(/Rechercher un nom/i);
+  for (const value of ['Directeur des Opérations', 'Chef Opérations', response.data[1].person_id, 'Team Senegal']) {
+    fireEvent.change(search, { target: { value } });
+    expect(screen.getByText('Directeur des Opérations')).toBeInTheDocument();
+    expect(screen.queryByText('Membre fondateur', { selector: 'span' })).not.toBeInTheDocument();
+  }
+  expect(screen.getByRole('option', { name: 'Team Zurich (TZH)' })).toHaveValue('TZH');
+  expect(screen.getByRole('option', { name: 'Team Sénégal (TSN)' })).toHaveValue('TSN');
+  expect(response.data[1].position).toBe('Chef Opérations');
+  expect(api.getMembersDirectory).toHaveBeenCalledTimes(1);
 });

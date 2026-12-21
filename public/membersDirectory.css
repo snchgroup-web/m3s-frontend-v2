@@ -1,0 +1,66 @@
+/* Use the width of the RH panel, including when the main sidebar is open. */
+#members-directory-register {
+  container: directory / inline-size;
+}
+#members-directory-register .rh-directory-head {
+  display: none;
+}
+#members-directory-register .rh-directory-columns > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html:not(.dark) #members-directory-register .text-slate-200 {
+  color: #243b53;
+}
+html:not(.dark) #members-directory-register .text-blue-300 {
+  color: #174995;
+}
+html:not(.dark) #members-directory-register .text-emerald-300 {
+  color: #066245;
+}
+html:not(.dark) #members-directory-register .text-blue-200 {
+  color: #143f83;
+  background: #edf4ff;
+}
+html:not(.dark) #members-directory-register .text-emerald-200 {
+  color: #06563e;
+  background: #ebf9f4;
+}
+#members-directory-register input::placeholder {
+  color: #a6b7cc;
+}
+html:not(.dark) #members-directory-register input::placeholder {
+  color: #52647a;
+}
+@container directory (min-width: 32rem) {
+  #members-directory-register .rh-directory-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #members-directory-register .rh-directory-filters {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+  #members-directory-register .rh-directory-filters > div {
+    grid-column: 1 / -1;
+  }
+}
+@container directory (min-width: 49rem) {
+  #members-directory-register .rh-directory-filters {
+    grid-template-columns: minmax(0, 1fr) 13rem 12rem auto;
+  }
+  #members-directory-register .rh-directory-filters > div {
+    grid-column: auto;
+  }
+}
+@container directory (min-width: 57rem) {
+  #members-directory-register .rh-directory-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) 10.5rem 10.5rem 5.25rem;
+    align-items: center;
+  }
+  #members-directory-register .rh-directory-label {
+    display: none;
+  }
+}
+html:not(.dark) #members-directory-register .bg-blue-950.text-blue-300 {
+  background-color: #edf4ff;
+}

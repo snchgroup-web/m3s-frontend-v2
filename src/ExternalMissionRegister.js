@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Archive, CircleAlert, ClipboardList, Edit2, FileCheck2, Link2, Plus, ShieldAlert, Trash2, X } from 'lucide-react';
 import ActionConfirmationDialog from './ActionConfirmationDialog';
 import { api } from './api';
-import { translateDirectoryPosition } from './MembersDirectory';
+import { translateDirectoryPosition } from './directoryLabels';
 
 const STORAGE_KEY_PREFIX = 'm3s-administration-external-missions-v1';
 
