@@ -1,0 +1,38 @@
+{
+  "manager": {
+    "source": "Manager et coordinateur général de 2SG - architecte fonctionnel M3S",
+    "FR": "Manager",
+    "EN": "Manager",
+    "DE": "Manager"
+  },
+  "finance": {
+    "source": "Administratrice financière et référente sociale",
+    "FR": "Directrice des Finances et de l’Action Sociale",
+    "EN": "Director of Finance and Social Affairs",
+    "DE": "Direktorin für Finanzen und Soziales"
+  },
+  "projects": {
+    "source": "Cheffe de projets",
+    "FR": "Directrice des Projets",
+    "EN": "Director of Projects",
+    "DE": "Projektdirektorin"
+  },
+  "people": {
+    "source": "Cheffe Organisation & RH",
+    "FR": "Directrice de l’Organisation et des Ressources Humaines",
+    "EN": "Director of Organisation and Human Resources",
+    "DE": "Direktorin für Organisation und Personal"
+  },
+  "administration": {
+    "source": "Responsable Administration & Marketing - référent local 2SG au Sénégal",
+    "FR": "Directeur de l’Administration et du Marketing",
+    "EN": "Director of Administration and Marketing",
+    "DE": "Direktor für Verwaltung und Marketing"
+  },
+  "operations": {
+    "source": "Chef Opérations",
+    "FR": "Directeur des Opérations",
+    "EN": "Director of Operations",
+    "DE": "Direktor für den operativen Betrieb"
+  }
+}

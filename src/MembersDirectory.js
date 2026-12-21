@@ -1,3 +1,4 @@
+import { directoryTeam, translateDirectoryPosition } from './directoryLabels';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   CircleAlert,
@@ -16,7 +17,7 @@ const copy = {
     title: 'Annuaire interne 2SG',
     subtitle: 'Membres et fonctions validés, sans coordonnées personnelles.',
     readOnly: 'Lecture seule', validated: 'Source documentaire validée',
-    search: 'Rechercher un nom, une fonction ou une équipe', clear: 'Effacer la recherche',
+    prompt: 'Rechercher un nom…', search: 'Rechercher un nom, une référence, une fonction ou une équipe', clear: 'Effacer la recherche',
     allTeams: 'Toutes les équipes', allTypes: 'Tous les types',
     founder: 'Membre fondateur', associate: 'Membre associé',
     name: 'Membre', position: 'Fonction', team: 'Équipe', type: 'Type', status: 'Statut',
@@ -34,7 +35,7 @@ const copy = {
     title: '2SG internal directory',
     subtitle: 'Validated members and positions, without personal contact details.',
     readOnly: 'Read only', validated: 'Validated documentary source',
-    search: 'Search by name, position or team', clear: 'Clear search',
+    prompt: 'Search by name…', search: 'Search by name, reference, position or team', clear: 'Clear search',
     allTeams: 'All teams', allTypes: 'All types',
     founder: 'Founding member', associate: 'Associate member',
     name: 'Member', position: 'Position', team: 'Team', type: 'Type', status: 'Status',
@@ -52,7 +53,7 @@ const copy = {
     title: 'Internes 2SG-Verzeichnis',
     subtitle: 'Validierte Mitglieder und Funktionen ohne private Kontaktdaten.',
     readOnly: 'Nur lesen', validated: 'Validierte Dokumentationsquelle',
-    search: 'Nach Name, Funktion oder Team suchen', clear: 'Suche löschen',
+    prompt: 'Namen suchen…', search: 'Nach Name, Referenz, Funktion oder Team suchen', clear: 'Suche löschen',
     allTeams: 'Alle Teams', allTypes: 'Alle Typen',
     founder: 'Gründungsmitglied', associate: 'Assoziiertes Mitglied',
     name: 'Mitglied', position: 'Funktion', team: 'Team', type: 'Typ', status: 'Status',
@@ -68,37 +69,7 @@ const copy = {
   }
 };
 
-const positionTranslations = {
-  'Manager et coordinateur général de 2SG - architecte fonctionnel M3S': {
-    EN: '2SG Manager and General Coordinator - M3S Functional Architect',
-    DE: 'Manager und Gesamtkoordinator von 2SG - Funktionaler Architekt von M3S'
-  },
-  'Administratrice financière et référente sociale': {
-    EN: 'Finance Administrator and Social Affairs Lead',
-    DE: 'Finanzadministratorin und Ansprechpartnerin für soziale Belange'
-  },
-  'Cheffe de projets': {
-    EN: 'Project Manager',
-    DE: 'Projektleiterin'
-  },
-  'Cheffe Organisation & RH': {
-    EN: 'Head of Organization & HR',
-    DE: 'Leiterin Organisation & Personalwesen'
-  },
-  'Responsable Administration & Marketing - référent local 2SG au Sénégal': {
-    EN: 'Head of Administration & Marketing - 2SG local representative in Senegal',
-    DE: 'Leiter Administration & Marketing - lokaler 2SG-Ansprechpartner im Senegal'
-  },
-  'Chef Opérations': {
-    EN: 'Head of Operations',
-    DE: 'Leiter Operations'
-  }
-};
-
-export const translateDirectoryPosition = (position, language) => {
-  if (!position || language === 'FR') return position;
-  return positionTranslations[position]?.[language] || position;
-};
+export { translateDirectoryPosition };
 
 const normalize = (value) => String(value || '')
   .normalize('NFD')
@@ -163,11 +134,13 @@ const MembersDirectory = ({ onLoaded, initialMemberType = '' }) => {
     const normalizedQuery = normalize(query);
     return members.filter(member => {
       const searchable = normalize([
+        member.person_id,
         member.display_name,
         member.preferred_name,
         member.position,
         translateDirectoryPosition(member.position, language),
         member.team,
+        directoryTeam(member.team, language),
         member.subgroup
       ].join(' '));
       return (!normalizedQuery || searchable.includes(normalizedQuery))
@@ -176,7 +149,7 @@ const MembersDirectory = ({ onLoaded, initialMemberType = '' }) => {
     });
   }, [language, members, memberType, query, team]);
 
-  const getTypeLabel = (value) => normalize(value) === 'fondateur' ? t.founder : t.associate;
+  const getTypeLabel = (value) => normalize(value) === 'fondateur' ? t.founder : normalize(value) === 'associe' ? t.associate : value;
 
   const renderError = () => {
     const isForbidden = error?.status === 403;
@@ -235,7 +208,7 @@ const MembersDirectory = ({ onLoaded, initialMemberType = '' }) => {
         </div>
       ) : error ? renderError() : (
         <>
-          <div className="grid gap-3 border-b border-slate-700 px-5 py-4 md:grid-cols-[minmax(16rem,1fr)_11rem_12rem_auto] sm:px-6">
+          <div className="grid gap-3 border-b border-slate-700 px-5 py-4 rh-directory-filters sm:px-6">
             <div className="relative">
               <Search className="absolute left-3 top-2.5 text-slate-400" size={18} aria-hidden="true" />
               <input
@@ -243,7 +216,7 @@ const MembersDirectory = ({ onLoaded, initialMemberType = '' }) => {
                 aria-label={t.search}
                 value={query}
                 onChange={event => setQuery(event.target.value)}
-                placeholder={t.search}
+                placeholder={t.prompt} title={t.search}
                 className="h-10 w-full rounded-md border border-slate-600 bg-slate-900 pl-10 pr-10 text-sm text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
               />
               {query && (
@@ -254,7 +227,7 @@ const MembersDirectory = ({ onLoaded, initialMemberType = '' }) => {
             </div>
             <select aria-label={t.team} value={team} onChange={event => setTeam(event.target.value)} className="h-10 rounded-md border border-slate-600 bg-slate-900 px-3 text-sm text-white">
               <option value="">{t.allTeams}</option>
-              {teams.map(value => <option key={value} value={value}>{value}</option>)}
+              {teams.map(value => <option key={value} value={value}>{directoryTeam(value, language)}</option>)}
             </select>
             <select aria-label={t.type} value={memberType} onChange={event => setMemberType(event.target.value)} className="h-10 rounded-md border border-slate-600 bg-slate-900 px-3 text-sm text-white">
               <option value="">{t.allTypes}</option>
@@ -274,23 +247,23 @@ const MembersDirectory = ({ onLoaded, initialMemberType = '' }) => {
             <div className="border-t border-slate-700 px-6 py-12 text-center text-slate-400">{t.empty}</div>
           ) : (
             <div className="divide-y divide-slate-700 border-t border-slate-700">
-              <div style={{ backgroundColor: 'var(--m3s-surface-panel)' }} className="hidden grid-cols-[minmax(13rem,1.05fr)_minmax(16rem,1.5fr)_11rem_12rem_7rem] gap-4 px-6 py-3 text-xs font-bold uppercase text-slate-400 lg:grid">
+              <div style={{ backgroundColor: 'var(--m3s-surface-panel)' }} className="rh-directory-columns rh-directory-head gap-4 px-6 py-3 text-xs font-bold uppercase text-slate-400">
                 <span>{t.name}</span><span>{t.position}</span><span>{t.team}</span><span>{t.type}</span><span>{t.status}</span>
               </div>
               <ul className="divide-y divide-slate-700">
                 {filteredMembers.map(member => (
-                  <li key={member.person_id} className="grid gap-4 px-5 py-5 transition-colors hover:bg-slate-700/30 sm:px-6 lg:grid-cols-[minmax(13rem,1.05fr)_minmax(16rem,1.5fr)_11rem_12rem_7rem] lg:items-center">
+                  <li key={member.person_id} className="grid gap-4 px-5 py-5 transition-colors hover:bg-slate-700/30 sm:px-6 rh-directory-columns">
                     <div className="min-w-0">
                       <p className="font-bold text-white">{member.display_name}</p>
                       <p className="mt-1 text-xs text-slate-400">
                         {member.preferred_name && member.preferred_name !== member.display_name ? `${member.preferred_name} · ` : ''}{t.reference} {member.person_id}
                       </p>
                     </div>
-                    <div><p className="mb-1 text-xs font-bold uppercase text-slate-500 lg:hidden">{t.position}</p><p className="text-sm text-slate-200">{translateDirectoryPosition(member.position, language)}</p></div>
-                    <div><p className="mb-1 text-xs font-bold uppercase text-slate-500 lg:hidden">{t.team}</p><p className="font-semibold text-blue-300">{member.team}</p><p className="mt-1 text-xs text-slate-400">{member.subgroup || t.noSubgroup}</p></div>
-                    <div><p className="mb-1 text-xs font-bold uppercase text-slate-500 lg:hidden">{t.type}</p><span className="inline-flex rounded-full border border-slate-600 bg-slate-900 px-2.5 py-1 text-xs font-semibold text-slate-200">{getTypeLabel(member.member_type)}</span></div>
+                    <div><p className="mb-1 text-xs font-bold uppercase text-slate-400 rh-directory-label">{t.position}</p><p className="text-sm text-slate-200">{translateDirectoryPosition(member.position, language)}</p></div>
+                    <div><p className="mb-1 text-xs font-bold uppercase text-slate-400 rh-directory-label">{t.team}</p><p className="font-semibold text-blue-300">{directoryTeam(member.team, language)}</p><p className="mt-1 text-xs text-slate-400">{member.subgroup || t.noSubgroup}</p></div>
+                    <div><p className="mb-1 text-xs font-bold uppercase text-slate-400 rh-directory-label">{t.type}</p><span className="inline-flex rounded-full border border-slate-600 bg-slate-900 px-2.5 py-1 text-xs font-semibold text-slate-200">{getTypeLabel(member.member_type)}</span></div>
                     <div>
-                      <p className="mb-1 text-xs font-bold uppercase text-slate-500 lg:hidden">{t.status}</p>
+                      <p className="mb-1 text-xs font-bold uppercase text-slate-400 rh-directory-label">{t.status}</p>
                       <span className={`inline-flex items-center gap-1.5 text-sm font-semibold ${member.active ? 'text-emerald-300' : 'text-slate-400'}`}>
                         <span className={`h-2 w-2 rounded-full ${member.active ? 'bg-emerald-400' : 'bg-slate-500'}`} aria-hidden="true" /> {member.active ? t.active : t.inactive}
                       </span>
