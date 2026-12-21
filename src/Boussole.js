@@ -7,7 +7,7 @@ import { api } from './api';
 const translations = {
   FR: {
     title: 'Boussole globale 2SG / M3S',
-    version: 'Référentiel pédagogique · V3.4 · 03.10.2026',
+    version: 'Référentiel pédagogique',
     back: 'Revenir au tableau de bord',
     loading: 'Chargement sécurisé de la Boussole',
     error: 'La Boussole sécurisée est momentanément indisponible.',
@@ -15,7 +15,7 @@ const translations = {
   },
   DE: {
     title: 'Globaler Kompass 2SG / M3S',
-    version: 'Pädagogische Referenz · V3.4 · 03.10.2026',
+    version: 'Pädagogische Referenz',
     back: 'Zurück zum Dashboard',
     loading: 'Der Kompass wird sicher geladen',
     error: 'Der geschützte Kompass ist vorübergehend nicht verfügbar.',
@@ -23,7 +23,7 @@ const translations = {
   },
   EN: {
     title: '2SG / M3S Global Compass',
-    version: 'Learning reference · V3.4 · 03.10.2026',
+    version: 'Learning reference',
     back: 'Return to dashboard',
     loading: 'Securely loading the Compass',
     error: 'The secure Compass is temporarily unavailable.',
@@ -31,12 +31,24 @@ const translations = {
   }
 };
 
+const previousReference = 'V3.4 · 03.10.2026';
+
+// Read only the fixed header. The protected document runs solely in its
+// sandbox, and a restored V3.4 copy keeps its own date and version.
+const readReference = async (blob) => {
+  const head = blob.slice(0, 512);
+  if (typeof head.text !== 'function') return previousReference;
+  const match = /<meta name="m3s-boussole" content="(\d+\.\d+)\|(\d{4})-(\d{2})-(\d{2})">/.exec(await head.text());
+  return match ? `V${match[1]} · ${match[4]}.${match[3]}.${match[2]}` : previousReference;
+};
+
 const Boussole = () => {
   const navigate = useNavigate();
   const { hash } = useLocation();
   const requestedSection = /^#(?:fr|de|en)\/([a-z0-9-]+)$/i.exec(hash || '')?.[1];
-  const section = ['overview', 'access-20260924', 'strategy', 'functions', 'system', 'status', 'evolution', 'glossary', 'sources'].includes(requestedSection) ? requestedSection : 'overview';
+  const section = ['overview', 'access-20260924', 'strategy', 'functions', 'system', 'status', 'evolution', 'glossary', 'sources', 'applications'].includes(requestedSection) ? requestedSection : 'overview';
   const { language } = useLanguage();
+  const [reference, setReference] = useState('');
   const [artifactUrl, setArtifactUrl] = useState('');
   const [status, setStatus] = useState('loading');
   const [reloadKey, setReloadKey] = useState(0);
@@ -46,11 +58,14 @@ const Boussole = () => {
     let current = true;
     let objectUrl = '';
     setStatus('loading');
+    setReference('');
 
     api.getBoussoleArtifact()
-      .then((blob) => {
+      .then(async (blob) => {
+        const label = await readReference(blob);
         if (!current) return;
         objectUrl = URL.createObjectURL(blob);
+        setReference(label);
         setArtifactUrl(objectUrl);
         setStatus('ready');
       })
@@ -73,7 +88,7 @@ const Boussole = () => {
           </span>
           <span className="min-w-0">
             <h1 className="truncate text-sm font-semibold sm:text-base">{t.title}</h1>
-            <p className="truncate text-xs text-slate-400">{t.version}</p>
+            <p className="truncate text-xs text-slate-400">{t.version}{reference && ' · ' + reference}</p>
           </span>
         </div>
         <button
